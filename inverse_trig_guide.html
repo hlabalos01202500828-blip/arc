@@ -1,0 +1,1761 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Inverse Trigonometry — Deep Dive Study Guide</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=JetBrains+Mono:wght@300;400;600&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+/* ── DESIGN: Clean academic white + deep navy + mathematical gold ── */
+:root {
+  --bg: #fafaf7;
+  --bg2: #f2f0eb;
+  --bg3: #e8e4dc;
+  --panel: #ffffff;
+  --navy: #0d1b2a;
+  --navy2: #1b2d42;
+  --navy3: #243447;
+  --gold: #c8922a;
+  --gold2: #e8b84b;
+  --teal: #1a7a6e;
+  --rose: #b5414e;
+  --sky: #2563a8;
+  --text: #1a1a2e;
+  --muted: #6b6b80;
+  --border: #d4cfc6;
+  --border2: #e8e4dc;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  font-weight: 300;
+  line-height: 1.75;
+}
+
+/* ── SIDEBAR ── */
+#sidebar {
+  position: fixed; top: 0; left: 0;
+  width: 270px; height: 100vh;
+  background: var(--navy);
+  overflow-y: auto; overflow-x: hidden;
+  z-index: 100;
+}
+#sidebar::-webkit-scrollbar { width: 3px; }
+#sidebar::-webkit-scrollbar-thumb { background: var(--navy3); }
+
+.sidebar-top {
+  padding: 28px 24px 20px;
+  border-bottom: 1px solid rgba(255,255,255,.08);
+  background: linear-gradient(160deg, #0d1b2a, #162236);
+}
+.sidebar-top .badge {
+  display: inline-block;
+  background: rgba(200,146,42,.15);
+  border: 1px solid rgba(200,146,42,.3);
+  color: var(--gold2);
+  font-size: .65rem; letter-spacing: .12em;
+  text-transform: uppercase; padding: 3px 10px;
+  border-radius: 2px; margin-bottom: 12px;
+}
+.sidebar-top h1 {
+  font-family: 'DM Serif Display', serif;
+  font-size: 1.2rem; color: #f0ece0;
+  line-height: 1.35;
+}
+.sidebar-top h1 em { color: var(--gold2); font-style: italic; }
+.sidebar-top p { font-size: .72rem; color: rgba(255,255,255,.4); margin-top: 6px; }
+
+.nav-group { padding: 6px 0; }
+.nav-label {
+  font-size: .6rem; color: rgba(255,255,255,.25);
+  text-transform: uppercase; letter-spacing: .15em;
+  padding: 12px 24px 4px; font-weight: 600;
+}
+nav a {
+  display: block; padding: 7px 24px;
+  font-size: .78rem; color: rgba(255,255,255,.45);
+  text-decoration: none;
+  border-left: 2px solid transparent;
+  transition: all .18s;
+}
+nav a:hover { color: rgba(255,255,255,.85); background: rgba(255,255,255,.04); }
+nav a.active { color: var(--gold2); border-left-color: var(--gold2); background: rgba(200,146,42,.06); }
+
+/* ── MAIN ── */
+#main { margin-left: 270px; }
+
+/* ── HERO ── */
+.hero {
+  background: var(--navy);
+  padding: 72px 64px 56px;
+  position: relative; overflow: hidden;
+}
+.hero::after {
+  content: '';
+  position: absolute; inset: 0;
+  background: radial-gradient(ellipse at 70% 50%, rgba(200,146,42,.06) 0%, transparent 60%);
+  pointer-events: none;
+}
+.hero-grid {
+  position: absolute; inset: 0;
+  background-image:
+    linear-gradient(rgba(255,255,255,.02) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.02) 1px, transparent 1px);
+  background-size: 40px 40px;
+  pointer-events: none;
+}
+.hero-kicker {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: rgba(200,146,42,.12);
+  border: 1px solid rgba(200,146,42,.25);
+  color: var(--gold2); font-size: .72rem;
+  letter-spacing: .1em; text-transform: uppercase;
+  padding: 5px 14px; border-radius: 2px; margin-bottom: 20px;
+}
+.hero h1 {
+  font-family: 'DM Serif Display', serif;
+  font-size: clamp(2rem, 4vw, 3.4rem);
+  color: #f0ece0; line-height: 1.2;
+  font-weight: 400; margin-bottom: 16px;
+}
+.hero h1 em { color: var(--gold2); font-style: italic; }
+.hero p { color: rgba(255,255,255,.5); max-width: 580px; font-size: 1rem; line-height: 1.8; }
+.hero-math {
+  position: absolute; right: 64px; top: 50%;
+  transform: translateY(-50%);
+  font-family: 'DM Serif Display', serif;
+  font-size: 5.5rem;
+  color: rgba(200,146,42,.08);
+  line-height: 1.2;
+  pointer-events: none;
+  white-space: nowrap;
+}
+.topic-row {
+  display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px;
+}
+.topic-chip {
+  padding: 5px 14px; border-radius: 20px;
+  border: 1px solid rgba(255,255,255,.1);
+  color: rgba(255,255,255,.45); font-size: .73rem;
+  background: rgba(255,255,255,.03);
+}
+
+/* ── SECTIONS ── */
+.section {
+  padding: 64px;
+  border-bottom: 1px solid var(--border2);
+}
+.section:nth-child(even) { background: var(--bg); }
+.section:nth-child(odd) { background: var(--panel); }
+
+.sec-header {
+  display: flex; align-items: flex-start; gap: 20px;
+  margin-bottom: 40px; padding-bottom: 24px;
+  border-bottom: 1px solid var(--border2);
+}
+.sec-num {
+  font-family: 'DM Serif Display', serif;
+  font-size: 3rem; color: var(--border);
+  line-height: 1; min-width: 56px; font-weight: 400;
+}
+.sec-info h2 {
+  font-family: 'DM Serif Display', serif;
+  font-size: 1.8rem; color: var(--navy);
+  font-weight: 400; line-height: 1.2;
+}
+.sec-info p { color: var(--muted); font-size: .9rem; margin-top: 5px; }
+
+/* ── DEFINITION BOX ── */
+.defn {
+  background: linear-gradient(135deg, rgba(37,99,168,.05), rgba(37,99,168,.02));
+  border: 1px solid rgba(37,99,168,.2);
+  border-left: 4px solid var(--sky);
+  border-radius: 0 8px 8px 0;
+  padding: 18px 22px; margin: 16px 0;
+}
+.defn .defn-label {
+  font-size: .65rem; text-transform: uppercase;
+  letter-spacing: .12em; color: var(--sky);
+  font-weight: 600; margin-bottom: 6px;
+}
+
+/* ── THEOREM ── */
+.theorem {
+  background: linear-gradient(135deg, rgba(200,146,42,.06), rgba(200,146,42,.02));
+  border: 1px solid rgba(200,146,42,.25);
+  border-radius: 8px; padding: 20px 24px; margin: 16px 0;
+}
+.theorem .thm-label {
+  font-size: .65rem; text-transform: uppercase;
+  letter-spacing: .12em; color: var(--gold);
+  font-weight: 700; margin-bottom: 8px;
+}
+
+/* ── FORMULA BLOCK ── */
+.fml {
+  background: var(--navy);
+  border-radius: 8px; padding: 16px 22px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: .88rem; color: #a8d8b0;
+  margin: 14px 0; overflow-x: auto;
+  line-height: 1.8;
+}
+.fml .c { color: rgba(255,255,255,.3); font-style: italic; }
+.fml .h { color: var(--gold2); }
+.fml .b { color: #7ec8e3; }
+
+/* ── WORKED EXAMPLE ── */
+.worked {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 10px; padding: 26px; margin: 20px 0;
+}
+.worked-head {
+  display: flex; align-items: center; gap: 10px;
+  margin-bottom: 16px;
+}
+.worked-badge {
+  background: var(--navy); color: var(--gold2);
+  font-size: .65rem; text-transform: uppercase;
+  letter-spacing: .1em; padding: 3px 10px;
+  border-radius: 3px; font-weight: 600;
+  white-space: nowrap;
+}
+.worked-title { font-weight: 500; color: var(--navy2); font-size: .95rem; }
+.step {
+  display: flex; gap: 14px; margin-bottom: 12px;
+  align-items: flex-start;
+}
+.sn {
+  background: var(--sky); color: white;
+  width: 22px; height: 22px; border-radius: 50%;
+  font-size: .68rem; font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0; margin-top: 3px;
+  font-family: 'JetBrains Mono', monospace;
+}
+.sc { flex: 1; font-size: .92rem; }
+.sc strong { color: var(--navy); }
+.sc .ans { color: var(--teal); font-weight: 600; }
+
+/* ── CARDS ── */
+.card-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin: 16px 0; }
+@media(max-width:800px){ .card-grid { grid-template-columns: 1fr; } }
+.card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 10px; padding: 22px;
+}
+.card.gold { border-top: 3px solid var(--gold); }
+.card.teal { border-top: 3px solid var(--teal); }
+.card.rose { border-top: 3px solid var(--rose); }
+.card.sky  { border-top: 3px solid var(--sky); }
+.card h3 {
+  font-family: 'DM Serif Display', serif;
+  font-size: 1rem; color: var(--navy);
+  margin-bottom: 12px; font-weight: 400;
+}
+
+/* ── TABLE ── */
+table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: .88rem; }
+th {
+  background: var(--navy); color: var(--gold2);
+  padding: 10px 14px; text-align: left;
+  font-size: .7rem; letter-spacing: .08em;
+  text-transform: uppercase; font-weight: 600;
+}
+td { padding: 10px 14px; border-bottom: 1px solid var(--border2); }
+tr:hover td { background: var(--bg2); }
+td:first-child { font-family: 'JetBrains Mono', monospace; font-size: .85rem; color: var(--sky); }
+
+/* ── CALLOUT ── */
+.callout {
+  display: flex; gap: 14px;
+  border-radius: 8px; padding: 16px 18px; margin: 16px 0;
+  align-items: flex-start;
+}
+.callout.warn { background: rgba(181,65,78,.06); border: 1px solid rgba(181,65,78,.2); border-left: 4px solid var(--rose); }
+.callout.tip  { background: rgba(26,122,110,.06); border: 1px solid rgba(26,122,110,.2); border-left: 4px solid var(--teal); }
+.callout.info { background: rgba(37,99,168,.06); border: 1px solid rgba(37,99,168,.2); border-left: 4px solid var(--sky); }
+.callout.gold { background: rgba(200,146,42,.06); border: 1px solid rgba(200,146,42,.2); border-left: 4px solid var(--gold); }
+.callout-icon { font-size: 1.1rem; margin-top: 2px; }
+.callout p { font-size: .9rem; }
+
+/* ── SVG DIAGRAM ── */
+.diagram-wrap {
+  background: var(--navy);
+  border-radius: 10px; padding: 24px;
+  margin: 16px 0; text-align: center;
+}
+.diagram-wrap svg { max-width: 100%; }
+.diagram-label { color: rgba(255,255,255,.4); font-size: .75rem; margin-top: 10px; }
+
+/* ── GRAPH ── */
+.graph-wrap {
+  background: var(--panel); border: 1px solid var(--border);
+  border-radius: 10px; padding: 16px; margin: 16px 0;
+}
+.graph-label { color: var(--muted); font-size: .75rem; text-align: center; margin-top: 8px; }
+
+/* ── QUIZ ── */
+.qbox {
+  background: var(--bg2); border: 1px solid var(--border);
+  border-radius: 10px; padding: 22px; margin-bottom: 16px;
+}
+.qbox p { margin-bottom: 14px; font-size: .93rem; }
+.qbox .qnum { color: var(--gold); font-weight: 600; font-size: .8rem; }
+.opts { display: flex; flex-direction: column; gap: 8px; }
+.opt {
+  padding: 10px 16px; border-radius: 6px;
+  border: 1px solid var(--border); cursor: pointer;
+  background: var(--panel); font-size: .88rem;
+  transition: all .18s; text-align: left;
+  font-family: 'DM Sans', sans-serif;
+}
+.opt:hover { border-color: var(--sky); color: var(--sky); }
+.opt.correct { background: rgba(26,122,110,.1); border-color: var(--teal); color: var(--teal); }
+.opt.wrong   { background: rgba(181,65,78,.08); border-color: var(--rose); color: var(--rose); }
+.qfeedback { margin-top: 10px; font-size: .84rem; display: none; padding: 10px 14px; border-radius: 6px; }
+
+/* ── ANSWER TOGGLE ── */
+.ans-btn {
+  background: none; border: 1px solid var(--border);
+  color: var(--muted); padding: 7px 16px;
+  border-radius: 4px; cursor: pointer;
+  font-size: .8rem; margin-top: 12px;
+  transition: all .18s; font-family: 'DM Sans', sans-serif;
+}
+.ans-btn:hover { border-color: var(--sky); color: var(--sky); }
+.ans-box {
+  display: none; margin-top: 12px;
+  background: rgba(26,122,110,.06);
+  border-left: 3px solid var(--teal);
+  border-radius: 0 6px 6px 0;
+  padding: 14px 16px; font-size: .9rem;
+}
+
+/* ── TABS ── */
+.tabs { display: flex; gap: 0; border-bottom: 2px solid var(--border2); margin-bottom: 24px; }
+.tab-btn {
+  padding: 10px 20px; font-size: .82rem;
+  color: var(--muted); cursor: pointer;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -2px; transition: all .18s;
+  background: none; border-top: none;
+  border-left: none; border-right: none;
+  font-family: 'DM Sans', sans-serif;
+}
+.tab-btn:hover { color: var(--text); }
+.tab-btn.active { color: var(--navy); border-bottom-color: var(--gold); font-weight: 500; }
+.tab-pane { display: none; }
+.tab-pane.active { display: block; }
+
+/* ── PROGRESS ── */
+#progress-bar {
+  position: fixed; top: 0; left: 270px; right: 0;
+  height: 3px; background: var(--border2); z-index: 99;
+}
+#progress-fill {
+  height: 100%; background: linear-gradient(90deg, var(--gold), var(--gold2));
+  width: 0%; transition: width .2s;
+}
+
+/* ── MOBILE ── */
+@media(max-width:900px){
+  #sidebar { transform: translateX(-100%); transition: transform .3s; }
+  #sidebar.open { transform: none; }
+  #main { margin-left: 0; }
+  .hero { padding: 40px 24px; }
+  .section { padding: 40px 24px; }
+  .hero-math { display: none; }
+  #progress-bar { left: 0; }
+  #mob-toggle { display: flex !important; }
+}
+#mob-toggle {
+  display: none; position: fixed; bottom: 20px; right: 20px;
+  width: 50px; height: 50px; background: var(--navy); color: var(--gold2);
+  border: none; border-radius: 50%; cursor: pointer; z-index: 200;
+  align-items: center; justify-content: center;
+  font-size: 1.1rem; box-shadow: 0 4px 20px rgba(0,0,0,.3);
+}
+
+/* ── ANIMATIONS ── */
+@keyframes fadeUp { from { opacity:0; transform:translateY(20px); } to { opacity:1; transform:none; } }
+.section { animation: fadeUp .5s ease both; }
+
+/* ── REFERENCE STRIP ── */
+.ref-strip {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(200px,1fr));
+  gap: 12px; margin: 16px 0;
+}
+.ref-card {
+  background: var(--navy);
+  border-radius: 8px; padding: 16px 18px;
+}
+.ref-card .rf { font-family: 'JetBrains Mono', monospace; color: var(--gold2); font-size: .82rem; margin-bottom: 4px; }
+.ref-card .rd { color: rgba(255,255,255,.4); font-size: .73rem; }
+.ref-card .rc { color: #a8d8b0; font-family: 'JetBrains Mono', monospace; font-size: .8rem; margin-top: 4px; }
+
+/* scrollbar */
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-track { background: var(--bg2); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<div id="progress-bar"><div id="progress-fill"></div></div>
+
+<!-- SIDEBAR -->
+<div id="sidebar">
+  <div class="sidebar-top">
+    <div class="badge">Mechanical Engineering · Calculus</div>
+    <h1>Inverse <em>Trigonometry</em><br>Complete Guide</h1>
+    <p>Deep-dive · Related Rates · Optimization · Max-Min</p>
+  </div>
+  <nav>
+    <div class="nav-label">Foundations</div>
+    <a href="#what-are">1. What Are Inverse Trig Functions?</a>
+    <a href="#domains">2. Domains, Ranges & Geometry</a>
+    <a href="#derivatives">3. All 6 Derivatives (Derived)</a>
+    <a href="#chain-rule">4. Chain Rule with Inverse Trig</a>
+    <a href="#identities">5. Key Identities & Relationships</a>
+
+    <div class="nav-label">Worked Examples</div>
+    <a href="#diff-examples">6. Differentiation Examples</a>
+    <a href="#limit-examples">7. Limit Examples Using Inverse Trig</a>
+
+    <div class="nav-label">Applications</div>
+    <a href="#related-rates">8. Related Rates with Arctan/Arcsin</a>
+    <a href="#optimization">9. Optimization Using Inverse Trig</a>
+    <a href="#maxmin">10. Max-Min Problems</a>
+    <a href="#engineering">11. Engineering Applications</a>
+
+    <div class="nav-label">Practice</div>
+    <a href="#quiz">12. Concept Quiz</a>
+    <a href="#exercises">13. Problem Sets (60 Problems)</a>
+  </nav>
+</div>
+
+<button id="mob-toggle" onclick="document.getElementById('sidebar').classList.toggle('open')">☰</button>
+
+<div id="main">
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-grid"></div>
+  <div class="hero-math">arctan<br>arcsin<br>arccos</div>
+  <div class="hero-kicker">⚡ Deep Dive Module</div>
+  <h1>Inverse <em>Trigonometric</em><br>Functions</h1>
+  <p>From geometric intuition to engineering applications — mastering arctan, arcsin, arccos and their use in related rates, optimization, and max-min problems.</p>
+  <div class="topic-row">
+    <span class="topic-chip">arctan · arcsin · arccos</span>
+    <span class="topic-chip">All 6 Derivatives</span>
+    <span class="topic-chip">Related Rates</span>
+    <span class="topic-chip">Optimization</span>
+    <span class="topic-chip">Max-Min Problems</span>
+    <span class="topic-chip">Angle of Elevation</span>
+    <span class="topic-chip">Engineering Contexts</span>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+     SECTION 1: WHAT ARE INVERSE TRIG
+══════════════════════════════════════ -->
+<section class="section" id="what-are">
+  <div class="sec-header">
+    <div class="sec-num">01</div>
+    <div class="sec-info">
+      <h2>What Are Inverse Trig Functions?</h2>
+      <p>Undoing the trig — going from a ratio back to an angle</p>
+    </div>
+  </div>
+
+  <div class="defn">
+    <div class="defn-label">Core Idea</div>
+    <p>Regular trig functions take an <strong>angle</strong> and return a <strong>ratio</strong>. Inverse trig functions take a <strong>ratio</strong> and return an <strong>angle</strong>. They answer the question: <em>"What angle has this sine/cosine/tangent value?"</em></p>
+  </div>
+
+  <div class="card-grid">
+    <div class="card gold">
+      <h3>Regular Trig → Inverse Trig</h3>
+      <div class="fml">
+sin(30°) = 0.5
+<span class="h">arcsin(0.5) = 30°</span>
+
+cos(60°) = 0.5
+<span class="h">arccos(0.5) = 60°</span>
+
+tan(45°) = 1
+<span class="h">arctan(1) = 45°</span>
+      </div>
+    </div>
+    <div class="card sky">
+      <h3>Notation You'll See</h3>
+      <div class="fml">
+<span class="h">arcsin(x)</span>  =  sin⁻¹(x)
+<span class="h">arccos(x)</span>  =  cos⁻¹(x)
+<span class="h">arctan(x)</span>  =  tan⁻¹(x)
+
+<span class="c">WARNING: sin⁻¹(x) ≠ 1/sin(x)</span>
+<span class="c">The -1 means INVERSE, not reciprocal!</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="callout warn">
+    <div class="callout-icon">⚠</div>
+    <p><strong>Why restricted domains?</strong> sin(x) is NOT one-to-one — it repeats. To have an inverse, we must restrict the domain. That's why arcsin only gives angles in [−π/2, π/2], not all possible angles.</p>
+  </div>
+
+  <!-- SVG UNIT CIRCLE DIAGRAM -->
+  <div class="diagram-wrap">
+    <svg viewBox="0 0 420 300" width="420" height="300" style="max-width:100%;">
+      <!-- Background -->
+      <rect width="420" height="300" fill="#0d1b2a"/>
+      <!-- Grid lines -->
+      <line x1="50" y1="150" x2="370" y2="150" stroke="rgba(255,255,255,0.1)" stroke-width="1"/>
+      <line x1="210" y1="20" x2="210" y2="280" stroke="rgba(255,255,255,0.1)" stroke-width="1"/>
+      <!-- Unit circle -->
+      <circle cx="210" cy="150" r="110" fill="none" stroke="rgba(200,146,42,0.4)" stroke-width="1.5" stroke-dasharray="4,3"/>
+      <!-- Angle arc -->
+      <path d="M 240 150 A 30 30 0 0 0 219 120" fill="none" stroke="#e8b84b" stroke-width="1.5"/>
+      <!-- Radius line -->
+      <line x1="210" y1="150" x2="295" y2="83" stroke="#e8b84b" stroke-width="2"/>
+      <!-- Point on circle -->
+      <circle cx="295" cy="83" r="5" fill="#e8b84b"/>
+      <!-- Vertical drop (sine) -->
+      <line x1="295" y1="83" x2="295" y2="150" stroke="#7ec8e3" stroke-width="2" stroke-dasharray="4,2"/>
+      <!-- Horizontal (cosine) -->
+      <line x1="210" y1="150" x2="295" y2="150" stroke="#a8d8b0" stroke-width="2" stroke-dasharray="4,2"/>
+      <!-- Labels -->
+      <text x="305" y="120" fill="#7ec8e3" font-size="12" font-family="JetBrains Mono">sin θ</text>
+      <text x="245" y="167" fill="#a8d8b0" font-size="12" font-family="JetBrains Mono">cos θ</text>
+      <text x="220" y="130" fill="#e8b84b" font-size="12" font-family="JetBrains Mono">θ</text>
+      <text x="170" y="108" fill="#e8b84b" font-size="13" font-family="JetBrains Mono" font-weight="bold">r=1</text>
+      <!-- Axis labels -->
+      <text x="355" y="145" fill="rgba(255,255,255,0.4)" font-size="11">x</text>
+      <text x="215" y="18" fill="rgba(255,255,255,0.4)" font-size="11">y</text>
+      <!-- tan line -->
+      <line x1="320" y1="150" x2="320" y2="83" stroke="#c8922a" stroke-width="2" stroke-dasharray="3,2"/>
+      <line x1="210" y1="150" x2="320" y2="83" stroke="rgba(200,146,42,0.3)" stroke-width="1"/>
+      <text x="322" y="118" fill="#c8922a" font-size="11" font-family="JetBrains Mono">tan θ</text>
+      <!-- Title -->
+      <text x="210" y="270" fill="rgba(255,255,255,0.3)" font-size="11" text-anchor="middle">Unit Circle — sin, cos, tan as side ratios</text>
+    </svg>
+    <div class="diagram-label">arcsin gives the angle θ when you know sin θ. arctan gives θ when you know the ratio opposite/adjacent.</div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════
+     SECTION 2: DOMAINS & RANGES
+══════════════════════════════════════ -->
+<section class="section" id="domains">
+  <div class="sec-header">
+    <div class="sec-num">02</div>
+    <div class="sec-info">
+      <h2>Domains, Ranges & Geometric Meaning</h2>
+      <p>Why each function has its specific input and output constraints</p>
+    </div>
+  </div>
+
+  <table>
+    <tr>
+      <th>Function</th>
+      <th>Input (Domain)</th>
+      <th>Output (Range)</th>
+      <th>What it answers</th>
+    </tr>
+    <tr>
+      <td>arcsin(x)</td>
+      <td>−1 ≤ x ≤ 1</td>
+      <td>[−π/2, π/2] = [−90°, 90°]</td>
+      <td>Angle in right triangle where sin = x</td>
+    </tr>
+    <tr>
+      <td>arccos(x)</td>
+      <td>−1 ≤ x ≤ 1</td>
+      <td>[0, π] = [0°, 180°]</td>
+      <td>Angle in triangle where cos = x</td>
+    </tr>
+    <tr>
+      <td>arctan(x)</td>
+      <td>All real numbers</td>
+      <td>(−π/2, π/2) = (−90°, 90°)</td>
+      <td>Angle where slope of ray = x</td>
+    </tr>
+    <tr>
+      <td>arccot(x)</td>
+      <td>All real numbers</td>
+      <td>(0, π)</td>
+      <td>Angle where cot = x</td>
+    </tr>
+    <tr>
+      <td>arcsec(x)</td>
+      <td>|x| ≥ 1</td>
+      <td>[0,π] \ {π/2}</td>
+      <td>Angle where sec = x</td>
+    </tr>
+    <tr>
+      <td>arccsc(x)</td>
+      <td>|x| ≥ 1</td>
+      <td>[−π/2,π/2] \ {0}</td>
+      <td>Angle where csc = x</td>
+    </tr>
+  </table>
+
+  <div class="callout gold">
+    <div class="callout-icon">⭐</div>
+    <p><strong>Arctan is the most important for engineering!</strong> It has <em>no domain restriction</em> (accepts any real number), outputs angles in (−90°, 90°), and appears constantly in angle calculations, optimization, and related rates. It's also the only one with two horizontal asymptotes: y = ±π/2.</p>
+  </div>
+
+  <div class="card-grid">
+    <div class="card teal">
+      <h3>Geometric View of arctan</h3>
+      <p style="color:var(--muted); font-size:.9rem; margin-bottom:10px;">arctan(x) = the angle θ that a line through the origin makes with the x-axis, when the slope of that line is x.</p>
+      <div class="fml">
+slope = rise/run = tan θ
+<span class="h">∴ θ = arctan(slope)</span>
+
+arctan(0) = 0°   <span class="c">(horizontal line)</span>
+arctan(1) = 45°  <span class="c">(slope = 1)</span>
+arctan(∞) = 90°  <span class="c">(vertical — limit)</span>
+      </div>
+    </div>
+    <div class="card rose">
+      <h3>Key Arctan Values to Memorize</h3>
+      <table style="margin:0;">
+        <tr><th>x</th><th>arctan(x)</th><th>Degrees</th></tr>
+        <tr><td>0</td><td>0</td><td>0°</td></tr>
+        <tr><td>1/√3</td><td>π/6</td><td>30°</td></tr>
+        <tr><td>1</td><td>π/4</td><td>45°</td></tr>
+        <tr><td>√3</td><td>π/3</td><td>60°</td></tr>
+        <tr><td>∞</td><td>π/2</td><td>90° (limit)</td></tr>
+        <tr><td>−1</td><td>−π/4</td><td>−45°</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <!-- ARCTAN GRAPH -->
+  <div class="graph-wrap">
+    <canvas id="arctanGraph" height="180"></canvas>
+    <div class="graph-label">y = arctan(x) — note the horizontal asymptotes at y = ±π/2 ≈ ±1.5708</div>
+  </div>
+
+  <div class="graph-wrap" style="margin-top:16px;">
+    <canvas id="arcsinGraph" height="180"></canvas>
+    <div class="graph-label">y = arcsin(x) vs y = arccos(x) — defined only on [−1, 1]</div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════
+     SECTION 3: DERIVATIVES
+══════════════════════════════════════ -->
+<section class="section" id="derivatives">
+  <div class="sec-header">
+    <div class="sec-num">03</div>
+    <div class="sec-info">
+      <h2>All 6 Derivatives — Derived Intuitively</h2>
+      <p>Where these formulas come from — not just memorization</p>
+    </div>
+  </div>
+
+  <!-- DERIVING ARCTAN -->
+  <div class="theorem">
+    <div class="thm-label">Deriving d/dx[arctan(x)] from scratch</div>
+    <p style="margin-bottom:12px; color:var(--muted);">This is the most important one. Let's see exactly why the formula is 1/(1+x²).</p>
+  </div>
+
+  <div class="worked">
+    <div class="worked-head">
+      <div class="worked-badge">Derivation</div>
+      <div class="worked-title">Why d/dx[arctan(x)] = 1/(1+x²)</div>
+    </div>
+    <div class="step"><div class="sn">1</div><div class="sc">Let y = arctan(x). This means <strong>tan(y) = x</strong>.</div></div>
+    <div class="step"><div class="sn">2</div><div class="sc">Differentiate both sides w.r.t. x (implicit differentiation):<br>sec²(y) · dy/dx = 1</div></div>
+    <div class="step"><div class="sn">3</div><div class="sc">Solve for dy/dx: &nbsp; dy/dx = 1/sec²(y)</div></div>
+    <div class="step"><div class="sn">4</div><div class="sc">Use the identity sec²(y) = 1 + tan²(y), and since tan(y) = x:<br>sec²(y) = 1 + x²</div></div>
+    <div class="step"><div class="sn">5</div><div class="sc"><span class="ans">dy/dx = 1/(1 + x²) ✓</span> — and notice: always positive, max at x=0 where slope = 1, approaches 0 as x→±∞</div></div>
+  </div>
+
+  <div class="worked">
+    <div class="worked-head">
+      <div class="worked-badge">Derivation</div>
+      <div class="worked-title">Why d/dx[arcsin(x)] = 1/√(1−x²)</div>
+    </div>
+    <div class="step"><div class="sn">1</div><div class="sc">Let y = arcsin(x). Then <strong>sin(y) = x</strong>.</div></div>
+    <div class="step"><div class="sn">2</div><div class="sc">Differentiate: cos(y) · dy/dx = 1 → dy/dx = 1/cos(y)</div></div>
+    <div class="step"><div class="sn">3</div><div class="sc">Use identity: cos²(y) + sin²(y) = 1 → cos(y) = √(1 − sin²(y)) = √(1 − x²)</div></div>
+    <div class="step"><div class="sn">4</div><div class="sc"><span class="ans">dy/dx = 1/√(1 − x²)</span> — undefined at x = ±1 (vertical tangent at endpoints of domain)</div></div>
+  </div>
+
+  <!-- COMPLETE REFERENCE TABLE -->
+  <div class="ref-strip">
+    <div class="ref-card">
+      <div class="rf">d/dx[arcsin(x)]</div>
+      <div class="rd">domain: |x| &lt; 1</div>
+      <div class="rc">= 1 / √(1 − x²)</div>
+    </div>
+    <div class="ref-card">
+      <div class="rf">d/dx[arccos(x)]</div>
+      <div class="rd">domain: |x| &lt; 1</div>
+      <div class="rc">= −1 / √(1 − x²)</div>
+    </div>
+    <div class="ref-card">
+      <div class="rf">d/dx[arctan(x)]</div>
+      <div class="rd">domain: all reals</div>
+      <div class="rc">= 1 / (1 + x²)</div>
+    </div>
+    <div class="ref-card">
+      <div class="rf">d/dx[arccot(x)]</div>
+      <div class="rd">domain: all reals</div>
+      <div class="rc">= −1 / (1 + x²)</div>
+    </div>
+    <div class="ref-card">
+      <div class="rf">d/dx[arcsec(x)]</div>
+      <div class="rd">domain: |x| &gt; 1</div>
+      <div class="rc">= 1 / (|x|√(x²−1))</div>
+    </div>
+    <div class="ref-card">
+      <div class="rf">d/dx[arccsc(x)]</div>
+      <div class="rd">domain: |x| &gt; 1</div>
+      <div class="rc">= −1 / (|x|√(x²−1))</div>
+    </div>
+  </div>
+
+  <div class="callout tip">
+    <div class="callout-icon">💡</div>
+    <p><strong>Memory pattern:</strong> arcsin and arccos are negatives of each other (so are arctan/arccot and arcsec/arccsc). The denominators follow a pattern: √(1−x²) for the −1≤x≤1 functions, (1+x²) for all-real functions, |x|√(x²−1) for the |x|≥1 functions.</p>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════
+     SECTION 4: CHAIN RULE
+══════════════════════════════════════ -->
+<section class="section" id="chain-rule">
+  <div class="sec-header">
+    <div class="sec-num">04</div>
+    <div class="sec-info">
+      <h2>Chain Rule with Inverse Trig</h2>
+      <p>Differentiating arctan(u), arcsin(u), arccos(u) when u is a function of x</p>
+    </div>
+  </div>
+
+  <div class="theorem">
+    <div class="thm-label">General Chain Rule Forms</div>
+    <div class="fml">
+d/dx[arctan(u)] = <span class="h">u'/(1 + u²)</span>      where u = g(x)
+d/dx[arcsin(u)] = <span class="h">u'/√(1 − u²)</span>
+d/dx[arccos(u)] = <span class="h">−u'/√(1 − u²)</span>
+d/dx[arcsec(u)] = <span class="h">u'/(|u|√(u²−1))</span>
+    </div>
+  </div>
+
+  <div class="worked">
+    <div class="worked-head"><div class="worked-badge">Example 1</div><div class="worked-title">d/dx[arctan(3x²)]</div></div>
+    <div class="step"><div class="sn">1</div><div class="sc">Identify u = 3x², so u' = 6x</div></div>
+    <div class="step"><div class="sn">2</div><div class="sc">Apply formula: u'/(1+u²) = 6x/(1+(3x²)²)</div></div>
+    <div class="step"><div class="sn">3</div><div class="sc"><span class="ans">= 6x/(1 + 9x⁴)</span></div></div>
+  </div>
+
+  <div class="worked">
+    <div class="worked-head"><div class="worked-badge">Example 2</div><div class="worked-title">d/dx[arcsin(√x)]</div></div>
+    <div class="step"><div class="sn">1</div><div class="sc">u = √x = x^(1/2), u' = 1/(2√x)</div></div>
+    <div class="step"><div class="sn">2</div><div class="sc">Formula: u'/√(1−u²) = [1/(2√x)] / √(1−x)</div></div>
+    <div class="step"><div class="sn">3</div><div class="sc"><span class="ans">= 1/(2√(x(1−x))) = 1/(2√(x−x²))</span></div></div>
+  </div>
+
+  <div class="worked">
+    <div class="worked-head"><div class="worked-badge">Example 3</div><div class="worked-title">d/dx[arctan(eˣ)]</div></div>
+    <div class="step"><div class="sn">1</div><div class="sc">u = eˣ, u' = eˣ</div></div>
+    <div class="step"><div class="sn">2</div><div class="sc"><span class="ans">eˣ / (1 + e^(2x))</span></div></div>
+  </div>
+
+  <div class="worked">
+    <div class="worked-head"><div class="worked-badge">Example 4</div><div class="worked-title">d/dx[x² · arctan(x)] — product rule + inverse trig</div></div>
+    <div class="step"><div class="sn">1</div><div class="sc">Product rule: f = x², g = arctan(x)</div></div>
+    <div class="step"><div class="sn">2</div><div class="sc">f' = 2x, g' = 1/(1+x²)</div></div>
+    <div class="step"><div class="sn">3</div><div class="sc"><span class="ans">= 2x·arctan(x) + x²/(1+x²)</span></div></div>
+  </div>
+
+  <div class="worked">
+    <div class="worked-head"><div class="worked-badge">Example 5</div><div class="worked-title">d/dx[arctan(x/a)] — engineering form (very common!)</div></div>
+    <div class="step"><div class="sn">1</div><div class="sc">u = x/a, u' = 1/a</div></div>
+    <div class="step"><div class="sn">2</div><div class="sc">(1/a) / (1 + x²/a²) = (1/a) / ((a²+x²)/a²) = a/(a²+x²)</div></div>
+    <div class="step"><div class="sn">3</div><div class="sc"><span class="ans">d/dx[arctan(x/a)] = a/(a²+x²)</span> ← appears everywhere in optimization!</div></div>
+  </div>
+
+  <div class="worked">
+    <div class="worked-head"><div class="worked-badge">Example 6</div><div class="worked-title">d/dx[arccos(1 − 2x²)]</div></div>
+    <div class="step"><div class="sn">1</div><div class="sc">u = 1−2x², u' = −4x</div></div>
+    <div class="step"><div class="sn">2</div><div class="sc">−u'/√(1−u²) = −(−4x)/√(1−(1−2x²)²) = 4x/√(1−(1−4x²+4x⁴))</div></div>
+    <div class="step"><div class="sn">3</div><div class="sc">= 4x/√(4x²−4x⁴) = 4x/√(4x²(1−x²)) = 4x/(2|x|√(1−x²))</div></div>
+    <div class="step"><div class="sn">4</div><div class="sc"><span class="ans">= 2/√(1−x²)</span> (for x > 0)</div></div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════
+     SECTION 5: IDENTITIES
+══════════════════════════════════════ -->
+<section class="section" id="identities">
+  <div class="sec-header">
+    <div class="sec-num">05</div>
+    <div class="sec-info">
+      <h2>Key Identities & Relationships</h2>
+      <p>Connections between inverse trig functions — essential for simplification</p>
+    </div>
+  </div>
+
+  <div class="card-grid">
+    <div class="card gold">
+      <h3>Complementary Identities</h3>
+      <div class="fml">
+arcsin(x) + arccos(x) = <span class="h">π/2</span>
+arctan(x) + arccot(x) = <span class="h">π/2</span>
+arcsec(x) + arccsc(x) = <span class="h">π/2</span>
+      </div>
+      <p style="color:var(--muted);font-size:.85rem;margin-top:8px;">These are angle complements — if one angle has sin=x, the complementary angle has cos=x.</p>
+    </div>
+    <div class="card sky">
+      <h3>Odd Function Identities</h3>
+      <div class="fml">
+arcsin(−x) = <span class="h">−arcsin(x)</span>
+arctan(−x) = <span class="h">−arctan(x)</span>
+arccos(−x) = <span class="h">π − arccos(x)</span>
+
+<span class="c">arcsin and arctan are ODD functions</span>
+<span class="c">arccos is NEITHER odd nor even</span>
+      </div>
+    </div>
+    <div class="card teal">
+      <h3>Triangle Identities</h3>
+      <div class="fml">
+sin(arctan(x)) = <span class="h">x/√(1+x²)</span>
+cos(arctan(x)) = <span class="h">1/√(1+x²)</span>
+tan(arcsin(x)) = <span class="h">x/√(1−x²)</span>
+sin(arccos(x)) = <span class="h">√(1−x²)</span>
+      </div>
+    </div>
+    <div class="card rose">
+      <h3>Arctan Addition Formula</h3>
+      <div class="fml">
+arctan(a) + arctan(b) =
+  arctan((a+b)/(1−ab))
+  <span class="c">when ab &lt; 1</span>
+
+<span class="h">arctan(1/2) + arctan(1/3) = π/4</span>
+<span class="c">(since (1/2+1/3)/(1−1/6)=1 → π/4)</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="worked">
+    <div class="worked-head"><div class="worked-badge">Simplification</div><div class="worked-title">Simplify: sin(arctan(x/3))</div></div>
+    <div class="step"><div class="sn">1</div><div class="sc">Draw a right triangle: if arctan(x/3) = θ, then tan θ = x/3 (opposite = x, adjacent = 3)</div></div>
+    <div class="step"><div class="sn">2</div><div class="sc">Hypotenuse = √(x²+9)</div></div>
+    <div class="step"><div class="sn">3</div><div class="sc"><span class="ans">sin(arctan(x/3)) = opposite/hypotenuse = x/√(x²+9)</span></div></div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════
+     SECTION 6: DIFFERENTIATION EXAMPLES
+══════════════════════════════════════ -->
+<section class="section" id="diff-examples">
+  <div class="sec-header">
+    <div class="sec-num">06</div>
+    <div class="sec-info">
+      <h2>Differentiation Examples — Extended Bank</h2>
+      <p>Every type of inverse trig derivative you'll encounter</p>
+    </div>
+  </div>
+
+  <div class="worked">
+    <div class="worked-head"><div class="worked-badge">Quotient + Arctan</div><div class="worked-title">d/dx[arctan(x)/(1+x²)]</div></div>
+    <div class="step"><div class="sn">1</div><div class="sc">Quotient rule: f = arctan(x), f' = 1/(1+x²); g = 1+x², g' = 2x</div></div>
+    <div class="step"><div class="sn">2</div><div class="sc">= [1/(1+x²)·(1+x²) − arctan(x)·2x] / (1+x²)²</div></div>
+    <div class="step"><div class="sn">3</div><div class="sc"><span class="ans">= (1 − 2x·arctan(x)) / (1+x²)²</span></div></div>
+  </div>
+
+  <div class="worked">
+    <div class="worked-head"><div class="worked-badge">Implicit Diff</div><div class="worked-title">Find dy/dx: arctan(x/y) = π/4 − arctan(y/x)</div></div>
+    <div class="step"><div class="sn">1</div><div class="sc">Differentiate both sides. Left: d/dx[arctan(x/y)] using quotient u = x/y, u' = (y − xy')/y²</div></div>
+    <div class="step"><div class="sn">2</div><div class="sc">Left: [(y−xy')/y²] / (1 + x²/y²) = (y−xy')/(y²+x²)</div></div>
+    <div class="step"><div class="sn">3</div><div class="sc">Right: d/dx[−arctan(y/x)] = −[(xy'−y)/x²]/(1+y²/x²) = −(xy'−y)/(x²+y²)</div></div>
+    <div class="step"><div class="sn">4</div><div class="sc">(y−xy')/(x²+y²) = −(xy'−y)/(x²+y²) → y−xy' = −xy'+y → <span class="ans">y' = y/x... confirm: 0=0 identity — the equation is an identity, so dy/dx is unrestricted</span></div></div>
+  </div>
+
+  <div class="worked">
+    <div class="worked-head"><div class="worked-badge">Log + Arctan</div><div class="worked-title">d/dx[ln(arctan(x))]</div></div>
+    <div class="step"><div class="sn">1</div><div class="sc">Chain rule: outer = ln(u), u = arctan(x)</div></div>
+    <div class="step"><div class="sn">2</div><div class="sc">= (1/arctan(x)) · 1/(1+x²)</div></div>
+    <div class="step"><div class="sn">3</div><div class="sc"><span class="ans">= 1/[(1+x²)·arctan(x)]</span></div></div>
+  </div>
+
+  <div class="worked">
+    <div class="worked-head"><div class="worked-badge">Exponential + Arcsin</div><div class="worked-title">d/dx[e^(arcsin(x))]</div></div>
+    <div class="step"><div class="sn">1</div><div class="sc">Chain rule: outer = eᵘ, u = arcsin(x), u' = 1/√(1−x²)</div></div>
+    <div class="step"><div class="sn">2</div><div class="sc"><span class="ans">= e^(arcsin(x)) / √(1−x²)</span></div></div>
+  </div>
+
+  <div class="worked">
+    <div class="worked-head"><div class="worked-badge">Double Chain</div><div class="worked-title">d/dx[arctan(sin(x))]</div></div>
+    <div class="step"><div class="sn">1</div><div class="sc">u = sin(x), u' = cos(x)</div></div>
+    <div class="step"><div class="sn">2</div><div class="sc"><span class="ans">= cos(x) / (1 + sin²(x))</span></div></div>
+  </div>
+
+  <div class="worked">
+    <div class="worked-head"><div class="worked-badge">Power + Arctan</div><div class="worked-title">d/dx[(arctan(x))³]</div></div>
+    <div class="step"><div class="sn">1</div><div class="sc">Chain rule: 3(arctan(x))² · d/dx[arctan(x)]</div></div>
+    <div class="step"><div class="sn">2</div><div class="sc"><span class="ans">= 3(arctan x)² / (1+x²)</span></div></div>
+  </div>
+
+  <div class="worked">
+    <div class="worked-head"><div class="worked-badge">Parametric</div><div class="worked-title">x = arctan(t), y = arcsin(t). Find dy/dx.</div></div>
+    <div class="step"><div class="sn">1</div><div class="sc">dx/dt = 1/(1+t²), dy/dt = 1/√(1−t²)</div></div>
+    <div class="step"><div class="sn">2</div><div class="sc">dy/dx = (dy/dt)/(dx/dt) = [1/√(1−t²)] / [1/(1+t²)]</div></div>
+    <div class="step"><div class="sn">3</div><div class="sc"><span class="ans">= (1+t²)/√(1−t²)</span></div></div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════
+     SECTION 7: LIMIT EXAMPLES
+══════════════════════════════════════ -->
+<section class="section" id="limit-examples">
+  <div class="sec-header">
+    <div class="sec-num">07</div>
+    <div class="sec-info">
+      <h2>Limits Involving Inverse Trig</h2>
+      <p>L'Hôpital, asymptotic behavior, and special forms</p>
+    </div>
+  </div>
+
+  <div class="worked">
+    <div class="worked-head"><div class="worked-badge">L'Hôpital</div><div class="worked-title">lim(x→0) arctan(x)/x</div></div>
+    <div class="step"><div class="sn">1</div><div class="sc">Direct sub: arctan(0)/0 = 0/0 form</div></div>
+    <div class="step"><div class="sn">2</div><div class="sc">L'Hôpital: d/dx[arctan x] / d/dx[x] = [1/(1+x²)] / 1</div></div>
+    <div class="step"><div class="sn">3</div><div class="sc">At x=0: 1/(1+0) = <span class="ans">1</span></div></div>
+    <div class="step"><div class="sn">4</div><div class="sc">Meaning: arctan(x) ≈ x for small x — the small-angle approximation in radians!</div></div>
+  </div>
+
+  <div class="worked">
+    <div class="worked-head"><div class="worked-badge">Horizontal Asymptotes</div><div class="worked-title">lim(x→±∞) arctan(x)</div></div>
+    <div class="step"><div class="sn">1</div><div class="sc">lim<sub>x→+∞</sub> arctan(x) = <span class="ans">+π/2</span> (approaches but never reaches 90°)</div></div>
+    <div class="step"><div class="sn">2</div><div class="sc">lim<sub>x→−∞</sub> arctan(x) = <span class="ans">−π/2</span></div></div>
+    <div class="step"><div class="sn">3</div><div class="sc">arctan is the rare function with TWO horizontal asymptotes — one on each end!</div></div>
+  </div>
+
+  <div class="worked">
+    <div class="worked-head"><div class="worked-badge">L'Hôpital</div><div class="worked-title">lim(x→0) arcsin(x)/x</div></div>
+    <div class="step"><div class="sn">1</div><div class="sc">0/0 form. Differentiate top and bottom.</div></div>
+    <div class="step"><div class="sn">2</div><div class="sc">[1/√(1−x²)] / 1 → at x=0: 1/1 = <span class="ans">1</span></div></div>
+  </div>
+
+  <div class="worked">
+    <div class="worked-head"><div class="worked-badge">Squeeze</div><div class="worked-title">lim(x→∞) x · arctan(1/x)</div></div>
+    <div class="step"><div class="sn">1</div><div class="sc">As x→∞, let u = 1/x → 0. The limit becomes lim(u→0) arctan(u)/u = 1 (from above).</div></div>
+    <div class="step"><div class="sn">2</div><div class="sc">So x · arctan(1/x) → <span class="ans">1</span></div></div>
+    <div class="step"><div class="sn">3</div><div class="sc">This means arctan(1/x) ≈ 1/x for large x — useful in engineering approximations.</div></div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════
+     SECTION 8: RELATED RATES WITH ARCTAN
+══════════════════════════════════════ -->
+<section class="section" id="related-rates">
+  <div class="sec-header">
+    <div class="sec-num">08</div>
+    <div class="sec-info">
+      <h2>Related Rates with Arctan & Inverse Trig</h2>
+      <p>Finding rates of change of angles — the most powerful engineering application</p>
+    </div>
+  </div>
+
+  <div class="defn">
+    <div class="defn-label">Core Setup</div>
+    <p>Whenever you have a <strong>changing angle θ</strong> and you know the geometric relationship (tan θ = h/d, sin θ = opp/hyp, etc.), write θ = arctan(...) or use implicit differentiation, then differentiate with respect to time.</p>
+  </div>
+
+  <div class="worked">
+    <div class="worked-head">
+      <div class="worked-badge">⭐ Classic Problem</div>
+      <div class="worked-title">RR-1: Rising Rocket — Angle of Elevation</div>
+    </div>
+    <p style="color:var(--muted); margin-bottom:14px;">A rocket rises vertically from a launch pad. An observer stands 3 km away. When the rocket is 4 km high and rising at 2 km/s, how fast is the angle of elevation increasing?</p>
+    <div class="step"><div class="sn">1</div><div class="sc"><strong>Setup:</strong> Let h = height of rocket, d = 3 km (fixed). Angle of elevation: <strong>tan θ = h/3</strong>, so θ = arctan(h/3).</div></div>
+    <div class="step"><div class="sn">2</div><div class="sc"><strong>Differentiate w.r.t. t:</strong><br>dθ/dt = d/dt[arctan(h/3)] = [1/(1+(h/3)²)] · (1/3) · dh/dt</div></div>
+    <div class="step"><div class="sn">3</div><div class="sc"><strong>Substitute:</strong> h = 4, dh/dt = 2:<br>dθ/dt = [1/(1+16/9)] · (1/3) · 2 = [9/25] · (2/3) = 18/75 = <span class="ans">6/25 = 0.24 rad/s</span></div></div>
+    <div class="step"><div class="sn">4</div><div class="sc"><strong>In degrees:</strong> 0.24 × 180/π ≈ 13.75°/s — angle is increasing rapidly!</div></div>
+  </div>
+
+  <div class="worked">
+    <div class="worked-head">
+      <div class="worked-badge">Engineering</div>
+      <div class="worked-title">RR-2: Camera Tracking a Moving Car</div>
+    </div>
+    <p style="color:var(--muted); margin-bottom:14px;">A camera on a tripod 50 m from a straight road tracks a car moving at 20 m/s. How fast must the camera rotate when the car is 50 m down the road from the nearest point?</p>
+    <div class="step"><div class="sn">1</div><div class="sc">Let x = car's position along road. θ = angle camera makes with perpendicular. tan θ = x/50.</div></div>
+    <div class="step"><div class="sn">2</div><div class="sc">θ = arctan(x/50). Differentiate:<br>dθ/dt = [1/(1+(x/50)²)] · (1/50) · dx/dt</div></div>
+    <div class="step"><div class="sn">3</div><div class="sc">At x = 50: dθ/dt = [1/(1+1)] · (1/50) · 20 = (1/2)(20/50) = <span class="ans">0.2 rad/s ≈ 11.5°/s</span></div></div>
+  </div>
+
+  <div class="worked">
+    <div class="worked-head">
+      <div class="worked-badge">Engineering</div>
+      <div class="worked-title">RR-3: Rotating Searchlight — Angle Rate</div>
+    </div>
+    <p style="color:var(--muted); margin-bottom:14px;">A searchlight 200 m from a building wall illuminates a point moving up the wall at 3 m/s. Find dθ/dt when the point is 150 m above ground.</p>
+    <div class="step"><div class="sn">1</div><div class="sc">tan θ = h/200, so θ = arctan(h/200)</div></div>
+    <div class="step"><div class="sn">2</div><div class="sc">dθ/dt = [200/(200²+h²)] · dh/dt</div></div>
+    <div class="step"><div class="sn">3</div><div class="sc">At h=150: dθ/dt = 200·3/(40000+22500) = 600/62500 = <span class="ans">0.0096 rad/s</span></div></div>
+  </div>
+
+  <div class="worked">
+    <div class="worked-head">
+      <div class="worked-badge">Engineering</div>
+      <div class="worked-title">RR-4: Robot Arm Angle (Joint Velocity)</div>
+    </div>
+    <p style="color:var(--muted); margin-bottom:14px;">A robot arm's end-effector moves horizontally at 0.5 m/s. The arm is pinned at origin. When the end is at position (3, 4), how fast does the joint angle θ = arctan(y/x) change if y is fixed?</p>
+    <div class="step"><div class="sn">1</div><div class="sc">θ = arctan(y/x) with y fixed (y=4 constant), x changing. dx/dt = 0.5 m/s (moving away).</div></div>
+    <div class="step"><div class="sn">2</div><div class="sc">dθ/dt = d/dt[arctan(4/x)] = [1/(1+16/x²)] · (−4/x²) · dx/dt = [x²/(x²+16)] · (−4/x²) · 0.5</div></div>
+    <div class="step"><div class="sn">3</div><div class="sc">= −4·0.5/(x²+16). At x=3: = −2/(9+16) = <span class="ans">−2/25 = −0.08 rad/s</span> (angle decreasing ✓)</div></div>
+  </div>
+
+  <div class="worked">
+    <div class="worked-head">
+      <div class="worked-badge">Challenging</div>
+      <div class="worked-title">RR-5: Two Planes — Angle Between Their Paths</div>
+    </div>
+    <p style="color:var(--muted); margin-bottom:14px;">Plane A flies east at 500 km/h from an airport. Plane B flies north at 400 km/h from the same airport. How fast does the angle at the airport (in the triangle formed by both planes and airport) change after 1 hour?</p>
+    <div class="step"><div class="sn">1</div><div class="sc">After t hours: A is at (500t, 0), B at (0, 400t). The angle φ at origin between OA and OB: tan φ = 400t/500t = 4/5 always! So φ = arctan(4/5) = constant.</div></div>
+    <div class="step"><div class="sn">2</div><div class="sc">The interior angle is <span class="ans">constant — it doesn't change!</span> arctan(4/5) ≈ 38.66° always.</div></div>
+    <div class="step"><div class="sn">3</div><div class="sc">This is because both planes start from the same point and travel at constant velocities — the direction of each plane is fixed, so the angle between them stays the same.</div></div>
+  </div>
+
+  <div class="worked">
+    <div class="worked-head">
+      <div class="worked-badge">Advanced</div>
+      <div class="worked-title">RR-6: Submarine — Changing Angle of Depression</div>
+    </div>
+    <p style="color:var(--muted); margin-bottom:14px;">A submarine descends vertically at 5 m/s. A sonar station on the sea floor is 200 m away horizontally. When the sub is 100 m deep, find how fast the angle of depression (from sub down to station) is changing.</p>
+    <div class="step"><div class="sn">1</div><div class="sc">Let h = depth of sub. Angle of depression α: tan α = h/200. α = arctan(h/200).</div></div>
+    <div class="step"><div class="sn">2</div><div class="sc">dα/dt = [200/(200²+h²)] · dh/dt = 200·5/(40000+h²)</div></div>
+    <div class="step"><div class="sn">3</div><div class="sc">At h=100: dα/dt = 1000/(40000+10000) = 1000/50000 = <span class="ans">0.02 rad/s ≈ 1.15°/s</span></div></div>
+  </div>
+
+  <div class="worked">
+    <div class="worked-head">
+      <div class="worked-badge">Arcsin</div>
+      <div class="worked-title">RR-7: Expanding Wave — Arcsin Rate</div>
+    </div>
+    <p style="color:var(--muted); margin-bottom:14px;">A point P moves along the y-axis. The angle θ = arcsin(y/5) (where 5 is the hypotenuse of a fixed triangle). When y = 3 m and dy/dt = 2 m/s, find dθ/dt.</p>
+    <div class="step"><div class="sn">1</div><div class="sc">θ = arcsin(y/5). dθ/dt = [1/√(1−(y/5)²)] · (1/5) · dy/dt</div></div>
+    <div class="step"><div class="sn">2</div><div class="sc">At y=3: 1−(3/5)² = 1−9/25 = 16/25. √(16/25) = 4/5.</div></div>
+    <div class="step"><div class="sn">3</div><div class="sc">dθ/dt = [1/(4/5)] · (1/5) · 2 = (5/4)(2/5) = <span class="ans">1/2 = 0.5 rad/s</span></div></div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════
+     SECTION 9: OPTIMIZATION WITH ARCTAN
+══════════════════════════════════════ -->
+<section class="section" id="optimization">
+  <div class="sec-header">
+    <div class="sec-num">09</div>
+    <div class="sec-info">
+      <h2>Optimization Using Inverse Trig</h2>
+      <p>Finding the best angle, position, or configuration — the most elegant optimization problems</p>
+    </div>
+  </div>
+
+  <div class="callout info">
+    <div class="callout-icon">🔑</div>
+    <p><strong>Key insight:</strong> Many optimization problems naturally produce an angle as the optimal quantity. When the objective function is expressed using arctan, set its derivative equal to zero. Since d/dx[arctan(f)] = f'/(1+f²), maximizing arctan(f) is equivalent to maximizing f (since arctan is increasing). This gives elegant shortcuts!</p>
+  </div>
+
+  <div class="worked">
+    <div class="worked-head">
+      <div class="worked-badge">⭐ Most Famous</div>
+      <div class="worked-title">OPT-1: Best Viewing Angle — Where to Stand to See a Painting</div>
+    </div>
+    <p style="color:var(--muted); margin-bottom:14px;">A painting hangs on a wall. The bottom is 1 m above eye level, the top is 4 m above eye level. How far from the wall should you stand to maximize the viewing angle θ subtended by the painting?</p>
+    <div class="diagram-wrap" style="padding:16px;">
+      <svg viewBox="0 0 340 200" width="340" height="200" style="max-width:100%;">
+        <rect width="340" height="200" fill="#0d1b2a"/>
+        <!-- Wall -->
+        <line x1="280" y1="20" x2="280" y2="180" stroke="rgba(255,255,255,0.3)" stroke-width="2"/>
+        <!-- Painting -->
+        <rect x="275" y="50" width="10" height="80" fill="#e8b84b" rx="1"/>
+        <!-- Ground -->
+        <line x1="20" y1="150" x2="340" y2="150" stroke="rgba(255,255,255,0.15)" stroke-width="1"/>
+        <!-- Person eye -->
+        <circle cx="80" cy="150" r="5" fill="#7ec8e3"/>
+        <!-- Lines to painting -->
+        <line x1="80" y1="150" x2="280" y2="90" stroke="#a8d8b0" stroke-width="1.5" stroke-dasharray="4,2"/>
+        <line x1="80" y1="150" x2="280" y2="50" stroke="#e8b84b" stroke-width="1.5" stroke-dasharray="4,2"/>
+        <!-- Alpha angle arc -->
+        <path d="M 115 150 A 35 35 0 0 1 108 115" fill="none" stroke="#e8b84b" stroke-width="1.5"/>
+        <!-- Beta angle -->
+        <path d="M 108 115 A 28 28 0 0 1 103 89" fill="none" stroke="#a8d8b0" stroke-width="1.5"/>
+        <!-- Labels -->
+        <text x="120" y="135" fill="#a8d8b0" font-size="11" font-family="JetBrains Mono">α</text>
+        <text x="112" y="108" fill="#e8b84b" font-size="11" font-family="JetBrains Mono">β</text>
+        <text x="285" y="95" fill="#a8d8b0" font-size="10">1m</text>
+        <text x="285" y="55" fill="#e8b84b" font-size="10">4m</text>
+        <text x="60" y="168" fill="#7ec8e3" font-size="10">x</text>
+        <text x="40" y="145" fill="rgba(255,255,255,0.4)" font-size="10">eye level</text>
+        <text x="155" y="168" fill="rgba(255,255,255,0.3)" font-size="10">← distance x →</text>
+        <text x="285" y="145" fill="rgba(255,255,255,0.4)" font-size="10">wall</text>
+      </svg>
+    </div>
+    <div class="step"><div class="sn">1</div><div class="sc"><strong>Setup:</strong> Let x = distance from wall. Bottom of painting is 1 m above eye level, top is 4 m. The viewing angle θ = β − α where β = arctan(4/x) and α = arctan(1/x).</div></div>
+    <div class="step"><div class="sn">2</div><div class="sc"><strong>Objective:</strong> θ(x) = arctan(4/x) − arctan(1/x). Maximize this.</div></div>
+    <div class="step"><div class="sn">3</div><div class="sc"><strong>Differentiate:</strong><br>dθ/dx = d/dx[arctan(4/x)] − d/dx[arctan(1/x)]<br>= [−4/x²]/(1+16/x²) − [−1/x²]/(1+1/x²)<br>= −4/(x²+16) + 1/(x²+1)</div></div>
+    <div class="step"><div class="sn">4</div><div class="sc"><strong>Set = 0:</strong><br>1/(x²+1) = 4/(x²+16)<br>x²+16 = 4x²+4<br>3x² = 12<br>x² = 4<br>x = 2</div></div>
+    <div class="step"><div class="sn">5</div><div class="sc"><span class="ans">Stand 2 meters from the wall.</span> Notice: x = √(1×4) = √(bottom × top) — the optimal distance is the geometric mean of the two heights!</div></div>
+    <div class="step"><div class="sn">6</div><div class="sc">θ_max = arctan(4/2) − arctan(1/2) = arctan(2) − arctan(1/2) ≈ 63.43° − 26.57° = 36.87°</div></div>
+  </div>
+
+  <div class="worked">
+    <div class="worked-head">
+      <div class="worked-badge">Engineering</div>
+      <div class="worked-title">OPT-2: Optimal Pipeline Angle (Minimizing Time)</div>
+    </div>
+    <p style="color:var(--muted); margin-bottom:14px;">A ship travels from port A to island B, which is 5 km from the nearest shore point C, and C is 12 km from A along the coast. The ship travels at 30 km/h on water, 50 km/h in a canal. Find the optimal landing point D on shore to minimize travel time.</p>
+    <div class="step"><div class="sn">1</div><div class="sc">Let x = distance from C to D (landing point). AD = √(x²+0²)... wait, A is along coast. AD = √(h²+x²)... Set up: time = √(x²+25)/30 + (12−x)/50</div></div>
+    <div class="step"><div class="sn">2</div><div class="sc">dT/dx = x/(30√(x²+25)) − 1/50 = 0</div></div>
+    <div class="step"><div class="sn">3</div><div class="sc">50x = 30√(x²+25) → 2500x² = 900(x²+25) → 1600x² = 22500 → x = 150/40 = 3.75 km</div></div>
+    <div class="step"><div class="sn">4</div><div class="sc">The optimal angle: sin θ = x/√(x²+25) = 3.75/6.25 = 0.6 → θ = arcsin(0.6) = <span class="ans">36.87°</span></div></div>
+    <div class="step"><div class="sn">5</div><div class="sc">Note: sin θ = v_water/v_canal = 30/50 = 0.6 — this is Snell's Law of refraction applied to travel optimization!</div></div>
+  </div>
+
+  <div class="worked">
+    <div class="worked-head">
+      <div class="worked-badge">Classic</div>
+      <div class="worked-title">OPT-3: Ladder Over a Fence — Minimum Length</div>
+    </div>
+    <p style="color:var(--muted); margin-bottom:14px;">A ladder must reach over a 2 m fence that stands 1 m from a building wall. What is the minimum length ladder needed?</p>
+    <div class="step"><div class="sn">1</div><div class="sc">Let θ = angle the ladder makes with the ground. Length: L = 1/cos θ + 2/sin θ (sections before and after fence).</div></div>
+    <div class="step"><div class="sn">2</div><div class="sc">dL/dθ = sin θ/cos²θ − 2cos θ/sin²θ = 0 → sin³θ = 2cos³θ → tan³θ = 2 → tan θ = 2^(1/3)</div></div>
+    <div class="step"><div class="sn">3</div><div class="sc">θ = arctan(2^(1/3)) = arctan(1.2599) ≈ 51.57°</div></div>
+    <div class="step"><div class="sn">4</div><div class="sc">L_min = (1 + 2^(2/3))^(3/2) ≈ <span class="ans">4.16 m</span></div></div>
+  </div>
+
+  <div class="worked">
+    <div class="worked-head">
+      <div class="worked-badge">Calculus-Arctan Identity</div>
+      <div class="worked-title">OPT-4: Maximize Angle Subtended by a Rod on a Wall</div>
+    </div>
+    <p style="color:var(--muted); margin-bottom:14px;">A horizontal rod of length L is mounted on a vertical wall with its near end a height h above an observer's eye level. The observer stands x meters from the wall. Find x that maximizes the angle θ subtended by the rod.</p>
+    <div class="step"><div class="sn">1</div><div class="sc">θ = arctan((h+L)/x) − arctan(h/x)</div></div>
+    <div class="step"><div class="sn">2</div><div class="sc">dθ/dx = −(h+L)/(x²+(h+L)²) + h/(x²+h²) = 0</div></div>
+    <div class="step"><div class="sn">3</div><div class="sc">h(x²+(h+L)²) = (h+L)(x²+h²)<br>hx²+h(h+L)² = (h+L)x²+h²(h+L)<br>x²(h−h−L) = h²(h+L)−h(h+L)²<br>−Lx² = h(h+L)[h−(h+L)] = h(h+L)(−L)<br>x² = h(h+L)</div></div>
+    <div class="step"><div class="sn">4</div><div class="sc"><span class="ans">x = √(h(h+L))</span> — the geometric mean of h and (h+L)! Same pattern as the painting problem.</div></div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════
+     SECTION 10: MAX-MIN PROBLEMS
+══════════════════════════════════════ -->
+<section class="section" id="maxmin">
+  <div class="sec-header">
+    <div class="sec-num">10</div>
+    <div class="sec-info">
+      <h2>Max-Min Problems with Inverse Trig</h2>
+      <p>Critical points, second derivative test, and physical interpretation</p>
+    </div>
+  </div>
+
+  <div class="worked">
+    <div class="worked-head">
+      <div class="worked-badge">Max-Min</div>
+      <div class="worked-title">MM-1: Maximum of f(x) = arctan(x) − x/2</div>
+    </div>
+    <div class="step"><div class="sn">1</div><div class="sc">f'(x) = 1/(1+x²) − 1/2. Set = 0: 1/(1+x²) = 1/2 → 1+x² = 2 → x² = 1 → x = ±1</div></div>
+    <div class="step"><div class="sn">2</div><div class="sc">f''(x) = −2x/(1+x²)². f''(1) = −2/4 = −1/2 < 0 → <span class="ans">local max at x = 1</span></div></div>
+    <div class="step"><div class="sn">3</div><div class="sc">f(1) = arctan(1) − 1/2 = π/4 − 1/2 ≈ 0.785 − 0.5 = <span class="ans">0.285</span></div></div>
+    <div class="step"><div class="sn">4</div><div class="sc">f''(−1) = 2/4 > 0 → local min at x = −1. f(−1) = −π/4 + 1/2 ≈ −0.285</div></div>
+  </div>
+
+  <div class="worked">
+    <div class="worked-head">
+      <div class="worked-badge">Max-Min</div>
+      <div class="worked-title">MM-2: Extrema of f(x) = x − arctan(x)</div>
+    </div>
+    <div class="step"><div class="sn">1</div><div class="sc">f'(x) = 1 − 1/(1+x²) = x²/(1+x²) ≥ 0 for all x (equals 0 only at x=0)</div></div>
+    <div class="step"><div class="sn">2</div><div class="sc">f' ≥ 0 always → <span class="ans">no local extrema</span>. f is monotonically increasing everywhere!</div></div>
+    <div class="step"><div class="sn">3</div><div class="sc">x = 0 is an inflection point (f' has min there but doesn't change sign)</div></div>
+    <div class="step"><div class="sn">4</div><div class="sc">This proves: x > arctan(x) for x > 0, and x < arctan(x) for x < 0 — a useful inequality!</div></div>
+  </div>
+
+  <div class="worked">
+    <div class="worked-head">
+      <div class="worked-badge">Max-Min</div>
+      <div class="worked-title">MM-3: Maximum of arcsin(x) + arccos(x) · x</div>
+    </div>
+    <div class="step"><div class="sn">1</div><div class="sc">f(x) = arcsin(x) + x·arccos(x). Domain: [−1, 1].</div></div>
+    <div class="step"><div class="sn">2</div><div class="sc">f'(x) = 1/√(1−x²) + arccos(x) + x·(−1/√(1−x²)) = (1−x)/√(1−x²) + arccos(x)</div></div>
+    <div class="step"><div class="sn">3</div><div class="sc">= √((1−x)/(1+x)) + arccos(x). Both terms ≥ 0 on [−1,1), so f' ≥ 0 → f is increasing on its domain.</div></div>
+    <div class="step"><div class="sn">4</div><div class="sc">Max at x=1: f(1) = arcsin(1) + 1·arccos(1) = π/2 + 0 = <span class="ans">π/2</span></div></div>
+  </div>
+
+  <div class="worked">
+    <div class="worked-head">
+      <div class="worked-badge">Concavity</div>
+      <div class="worked-title">MM-4: Inflection Points of f(x) = arctan(x²)</div>
+    </div>
+    <div class="step"><div class="sn">1</div><div class="sc">f'(x) = 2x/(1+x⁴)</div></div>
+    <div class="step"><div class="sn">2</div><div class="sc">f''(x) = [2(1+x⁴) − 2x·4x³]/(1+x⁴)² = (2−6x⁴)/(1+x⁴)²</div></div>
+    <div class="step"><div class="sn">3</div><div class="sc">f'' = 0: 2−6x⁴ = 0 → x⁴ = 1/3 → x = ±(1/3)^(1/4) ≈ ±0.7598</div></div>
+    <div class="step"><div class="sn">4</div><div class="sc">Sign check: f''(0) = 2 > 0 (concave up), f''(1) = −4/4 < 0 (concave down). <span class="ans">Inflection points at x ≈ ±0.76</span></div></div>
+  </div>
+
+  <div class="worked">
+    <div class="worked-head">
+      <div class="worked-badge">Max-Min</div>
+      <div class="worked-title">MM-5: Find the max and min of f(x) = 2arctan(x) − ln(1+x²) on [0, ∞)</div>
+    </div>
+    <div class="step"><div class="sn">1</div><div class="sc">f'(x) = 2/(1+x²) − 2x/(1+x²) = 2(1−x)/(1+x²)</div></div>
+    <div class="step"><div class="sn">2</div><div class="sc">f' = 0 → x = 1. f' > 0 for x < 1 (increasing), f' < 0 for x > 1 (decreasing).</div></div>
+    <div class="step"><div class="sn">3</div><div class="sc"><span class="ans">Local max at x = 1:</span> f(1) = 2·π/4 − ln(2) = π/2 − ln(2) ≈ 1.571 − 0.693 = 0.878</div></div>
+    <div class="step"><div class="sn">4</div><div class="sc">At x=0: f(0) = 0 (local min). As x→∞: f→π − ∞ → −∞ (no global max on [0,∞))</div></div>
+  </div>
+
+  <div class="worked">
+    <div class="worked-head">
+      <div class="worked-badge">Applied Max-Min</div>
+      <div class="worked-title">MM-6: Illumination Problem — Optimal Distance from Streetlight</div>
+    </div>
+    <p style="color:var(--muted); margin-bottom:14px;">A streetlight is h meters above the ground. A book lies on the ground. Illumination is I = k·sin θ/r² where θ is the angle of incidence, r is the distance from light to book, and k is a constant. Find the distance x from directly below the light that maximizes illumination.</p>
+    <div class="step"><div class="sn">1</div><div class="sc">r = √(x²+h²), sin θ = h/r = h/√(x²+h²)</div></div>
+    <div class="step"><div class="sn">2</div><div class="sc">I = k·(h/√(x²+h²))/(x²+h²) = kh/(x²+h²)^(3/2)</div></div>
+    <div class="step"><div class="sn">3</div><div class="sc">dI/dx = kh · (−3/2)(x²+h²)^(−5/2) · 2x = −3khx/(x²+h²)^(5/2)</div></div>
+    <div class="step"><div class="sn">4</div><div class="sc">dI/dx = 0 → x = 0. So maximum illumination is directly below the light! <span class="ans">x = 0</span></div></div>
+    <div class="step"><div class="sn">5</div><div class="sc">But if you can't be directly below (say, a reading spot is fixed), the angle θ of the light = arctan(x/h). This problem shows I decreases as you move away — the cos³θ law of illumination.</div></div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════
+     SECTION 11: ENGINEERING APPLICATIONS
+══════════════════════════════════════ -->
+<section class="section" id="engineering">
+  <div class="sec-header">
+    <div class="sec-num">11</div>
+    <div class="sec-info">
+      <h2>Engineering Applications</h2>
+      <p>Where inverse trig functions live in mechanical engineering practice</p>
+    </div>
+  </div>
+
+  <div class="card-grid">
+    <div class="card gold">
+      <h3>⚙ Phase Angle in Vibrations</h3>
+      <p style="color:var(--muted);font-size:.88rem;margin-bottom:10px;">Forced vibration response: x(t) = X·sin(ωt − φ). The phase angle is:</p>
+      <div class="fml">
+φ = arctan(2ζr/(1−r²))
+<span class="c">ζ = damping ratio</span>
+<span class="c">r = ω/ωₙ (frequency ratio)</span>
+      </div>
+      <p style="color:var(--muted);font-size:.85rem;margin-top:8px;">At resonance (r=1): denominator→0, φ→π/2. Arctan captures the 90° phase shift!</p>
+    </div>
+    <div class="card teal">
+      <h3>🔧 Steering Angle (Ackermann)</h3>
+      <p style="color:var(--muted);font-size:.88rem;margin-bottom:10px;">For a vehicle turning with wheelbase L and turning radius R:</p>
+      <div class="fml">
+δ = arctan(L/R)
+      </div>
+      <p style="color:var(--muted);font-size:.85rem;margin-top:8px;">The optimal inner/outer wheel angles use arctan to minimize tire scrub in cornering.</p>
+    </div>
+    <div class="card sky">
+      <h3>📐 Mohr's Circle — Principal Angle</h3>
+      <p style="color:var(--muted);font-size:.88rem;margin-bottom:10px;">The angle of principal stress planes:</p>
+      <div class="fml">
+2θₚ = arctan(2τₓᵧ/(σₓ−σᵧ))
+<span class="h">θₚ = ½arctan(2τ/(σₓ−σᵧ))</span>
+      </div>
+      <p style="color:var(--muted);font-size:.85rem;margin-top:8px;">Direct application of arctan to find the angle at which shear stress is maximum.</p>
+    </div>
+    <div class="card rose">
+      <h3>🌀 Inverse Kinematics (Robotics)</h3>
+      <p style="color:var(--muted);font-size:.88rem;margin-bottom:10px;">Joint angle for a 2-link arm (end at (x,y)):</p>
+      <div class="fml">
+θ₁ = arctan(y/x) − arctan(L₂sinθ₂/(L₁+L₂cosθ₂))
+θ₂ = arccos((x²+y²−L₁²−L₂²)/(2L₁L₂))
+      </div>
+      <p style="color:var(--muted);font-size:.85rem;margin-top:8px;">Solving robot joint angles requires both arctan and arccos.</p>
+    </div>
+  </div>
+
+  <div class="worked">
+    <div class="worked-head">
+      <div class="worked-badge">Vibrations</div>
+      <div class="worked-title">ENG-1: Rate of Change of Phase Angle with Frequency Ratio</div>
+    </div>
+    <p style="color:var(--muted); margin-bottom:14px;">In forced vibration: φ = arctan(2ζr/(1−r²)). Find dφ/dr at r = 0.5, ζ = 0.2. This tells the engineer how quickly the phase shifts near resonance.</p>
+    <div class="step"><div class="sn">1</div><div class="sc">Let u = 2ζr/(1−r²). φ = arctan(u), dφ/dr = u'/(1+u²)</div></div>
+    <div class="step"><div class="sn">2</div><div class="sc">u' = [2ζ(1−r²) − 2ζr(−2r)]/(1−r²)² = 2ζ(1+r²)/(1−r²)²</div></div>
+    <div class="step"><div class="sn">3</div><div class="sc">At r=0.5, ζ=0.2: u = 2(0.2)(0.5)/(1−0.25) = 0.2/0.75 = 4/15. u' = 2(0.2)(1.25)/(0.75)² = 0.5/0.5625 = 8/9</div></div>
+    <div class="step"><div class="sn">4</div><div class="sc">1+u² = 1 + 16/225 = 241/225. dφ/dr = (8/9)/(241/225) = (8/9)(225/241) = <span class="ans">≈ 0.832 rad/unit r</span></div></div>
+    <div class="step"><div class="sn">5</div><div class="sc">Near resonance (r→1), this rate → ∞ — meaning very sharp phase transition, critical in vibration isolation design!</div></div>
+  </div>
+
+  <div class="worked">
+    <div class="worked-head">
+      <div class="worked-badge">Robotics</div>
+      <div class="worked-title">ENG-2: Robot Arm — Rate of Change of Joint Angle</div>
+    </div>
+    <p style="color:var(--muted); margin-bottom:14px;">A single-link robot arm of length 0.5 m has its end-effector at (x, y) = (0.3, 0.4) moving at dx/dt = 0.1 m/s, dy/dt = −0.05 m/s. Find dθ/dt where θ = arctan(y/x) is the joint angle.</p>
+    <div class="step"><div class="sn">1</div><div class="sc">θ = arctan(y/x). Using implicit diff: dθ/dt = (x·dy/dt − y·dx/dt)/(x²+y²)</div></div>
+    <div class="step"><div class="sn">2</div><div class="sc">= (0.3(−0.05) − 0.4(0.1))/(0.09+0.16) = (−0.015−0.04)/0.25 = −0.055/0.25</div></div>
+    <div class="step"><div class="sn">3</div><div class="sc"><span class="ans">dθ/dt = −0.22 rad/s</span> (joint rotating clockwise)</div></div>
+  </div>
+
+  <div class="worked">
+    <div class="worked-head">
+      <div class="worked-badge">Structural</div>
+      <div class="worked-title">ENG-3: Truss Angle Under Changing Load</div>
+    </div>
+    <p style="color:var(--muted); margin-bottom:14px;">A truss member connects point A(0,0) to point B(x, h) where h = 3 m is fixed and x changes as the structure deflects. Initially x = 4 m, dx/dt = 0.002 m/s (slow creep). Find the rate of change of member angle.</p>
+    <div class="step"><div class="sn">1</div><div class="sc">θ = arctan(h/x) = arctan(3/x). dθ/dt = [−3/x²]/(1+9/x²) · dx/dt = −3·dx/dt/(x²+9)</div></div>
+    <div class="step"><div class="sn">2</div><div class="sc">At x=4: dθ/dt = −3(0.002)/(16+9) = −0.006/25 = <span class="ans">−0.00024 rad/s</span></div></div>
+    <div class="step"><div class="sn">3</div><div class="sc">Very slow change — but over hours this accumulates. Structural monitoring uses this principle.</div></div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════
+     SECTION 12: QUIZ
+══════════════════════════════════════ -->
+<section class="section" id="quiz">
+  <div class="sec-header">
+    <div class="sec-num">12</div>
+    <div class="sec-info">
+      <h2>Concept Check Quiz</h2>
+      <p>Test your inverse trig knowledge — click options to check</p>
+    </div>
+  </div>
+  <div id="quiz-container"></div>
+</section>
+
+<!-- ══════════════════════════════════
+     SECTION 13: EXERCISES
+══════════════════════════════════════ -->
+<section class="section" id="exercises">
+  <div class="sec-header">
+    <div class="sec-num">13</div>
+    <div class="sec-info">
+      <h2>Problem Sets — 60 Problems</h2>
+      <p>Graduated difficulty: Basic → Intermediate → Advanced → Engineering-Grade</p>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab(this,'t-basic')">🟢 Basic (1–15)</button>
+    <button class="tab-btn" onclick="switchTab(this,'t-inter')">🔵 Intermediate (16–35)</button>
+    <button class="tab-btn" onclick="switchTab(this,'t-adv')">🔴 Advanced (36–50)</button>
+    <button class="tab-btn" onclick="switchTab(this,'t-eng')">⚫ Engineering (51–60)</button>
+  </div>
+
+  <!-- BASIC -->
+  <div id="t-basic" class="tab-pane active">
+
+    <div class="qbox"><div class="qnum">Problem 1</div><p>Evaluate: arctan(1)</p>
+    <button class="ans-btn" onclick="toggleAns(this)">Show Answer</button>
+    <div class="ans-box">π/4 (45°) — since tan(45°) = 1</div></div>
+
+    <div class="qbox"><div class="qnum">Problem 2</div><p>Evaluate: arcsin(−1/2)</p>
+    <button class="ans-btn" onclick="toggleAns(this)">Show Answer</button>
+    <div class="ans-box">−π/6 (−30°) — since sin(30°) = 1/2, and arcsin is odd: arcsin(−1/2) = −π/6</div></div>
+
+    <div class="qbox"><div class="qnum">Problem 3</div><p>Find d/dx[arctan(x)] at x = 0.</p>
+    <button class="ans-btn" onclick="toggleAns(this)">Show Answer</button>
+    <div class="ans-box">1/(1+0²) = 1. The slope of arctan at the origin is 1 — steepest point!</div></div>
+
+    <div class="qbox"><div class="qnum">Problem 4</div><p>Find d/dx[arcsin(x)] at x = 0.</p>
+    <button class="ans-btn" onclick="toggleAns(this)">Show Answer</button>
+    <div class="ans-box">1/√(1−0) = 1. Same slope as arctan at origin.</div></div>
+
+    <div class="qbox"><div class="qnum">Problem 5</div><p>What is the domain of arccos(x)?</p>
+    <button class="ans-btn" onclick="toggleAns(this)">Show Answer</button>
+    <div class="ans-box">[−1, 1] — only values where cosine can output are between −1 and 1.</div></div>
+
+    <div class="qbox"><div class="qnum">Problem 6</div><p>Find d/dx[arctan(5x)]</p>
+    <button class="ans-btn" onclick="toggleAns(this)">Show Answer</button>
+    <div class="ans-box">5/(1+25x²) — chain rule with u = 5x, u' = 5</div></div>
+
+    <div class="qbox"><div class="qnum">Problem 7</div><p>Simplify: arctan(x) + arccot(x)</p>
+    <button class="ans-btn" onclick="toggleAns(this)">Show Answer</button>
+    <div class="ans-box">π/2 — complementary identity (always true for all x)</div></div>
+
+    <div class="qbox"><div class="qnum">Problem 8</div><p>Find d/dx[arccos(3x)]</p>
+    <button class="ans-btn" onclick="toggleAns(this)">Show Answer</button>
+    <div class="ans-box">−3/√(1−9x²) — note the negative sign for arccos!</div></div>
+
+    <div class="qbox"><div class="qnum">Problem 9</div><p>What are the horizontal asymptotes of y = arctan(x)?</p>
+    <button class="ans-btn" onclick="toggleAns(this)">Show Answer</button>
+    <div class="ans-box">y = π/2 (as x→+∞) and y = −π/2 (as x→−∞)</div></div>
+
+    <div class="qbox"><div class="qnum">Problem 10</div><p>Evaluate: sin(arctan(3/4))</p>
+    <button class="ans-btn" onclick="toggleAns(this)">Show Answer</button>
+    <div class="ans-box">Draw triangle: opposite=3, adjacent=4, hyp=5. sin = 3/5</div></div>
+
+    <div class="qbox"><div class="qnum">Problem 11</div><p>Find d/dx[arctan(x²)]</p>
+    <button class="ans-btn" onclick="toggleAns(this)">Show Answer</button>
+    <div class="ans-box">2x/(1+x⁴)</div></div>
+
+    <div class="qbox"><div class="qnum">Problem 12</div><p>Find d/dx[arcsin(x/3)]</p>
+    <button class="ans-btn" onclick="toggleAns(this)">Show Answer</button>
+    <div class="ans-box">u = x/3, u' = 1/3. Formula: (1/3)/√(1−x²/9) = 1/√(9−x²)</div></div>
+
+    <div class="qbox"><div class="qnum">Problem 13</div><p>Evaluate: arccos(cos(π)) </p>
+    <button class="ans-btn" onclick="toggleAns(this)">Show Answer</button>
+    <div class="ans-box">arccos(−1) = π. cos(π) = −1, and arccos(−1) = π ✓ (in range [0,π])</div></div>
+
+    <div class="qbox"><div class="qnum">Problem 14</div><p>Is arctan an odd or even function?</p>
+    <button class="ans-btn" onclick="toggleAns(this)">Show Answer</button>
+    <div class="ans-box">ODD — arctan(−x) = −arctan(x). Symmetric about the origin.</div></div>
+
+    <div class="qbox"><div class="qnum">Problem 15</div><p>Find d/dx[x·arctan(x)]</p>
+    <button class="ans-btn" onclick="toggleAns(this)">Show Answer</button>
+    <div class="ans-box">Product rule: arctan(x) + x/(1+x²)</div></div>
+
+  </div>
+
+  <!-- INTERMEDIATE -->
+  <div id="t-inter" class="tab-pane">
+
+    <div class="qbox"><div class="qnum">Problem 16</div><p>Find d/dx[arctan(√x)]</p>
+    <button class="ans-btn" onclick="toggleAns(this)">Show Answer</button>
+    <div class="ans-box">u = √x, u' = 1/(2√x). (1/(2√x))/(1+x) = 1/(2√x(1+x)) = 1/(2√x + 2x^(3/2))</div></div>
+
+    <div class="qbox"><div class="qnum">Problem 17</div><p>Find d/dx[arctan(x/√(1−x²))] — hint: this simplifies beautifully!</p>
+    <button class="ans-btn" onclick="toggleAns(this)">Show Answer</button>
+    <div class="ans-box">Let u = x/√(1−x²). Note: if x = sin θ, then u = tan θ, so arctan(u) = θ = arcsin(x). Therefore d/dx[arctan(x/√(1−x²))] = d/dx[arcsin(x)] = 1/√(1−x²)</div></div>
+
+    <div class="qbox"><div class="qnum">Problem 18</div><p>Find the critical points of f(x) = arctan(x) − x/(1+x²)</p>
+    <button class="ans-btn" onclick="toggleAns(this)">Show Answer</button>
+    <div class="ans-box">f'(x) = 1/(1+x²) − [(1+x²)−x(2x)]/(1+x²)² = 1/(1+x²) − (1−x²)/(1+x²)² = [(1+x²)−(1−x²)]/(1+x²)² = 2x²/(1+x²)². f'=0 only at x=0. No local extrema (f'>0 for x≠0) — inflection at x=0.</div></div>
+
+    <div class="qbox"><div class="qnum">Problem 19</div><p>Differentiate y = arctan(eˣ) + arctan(e⁻ˣ). What do you notice?</p>
+    <button class="ans-btn" onclick="toggleAns(this)">Show Answer</button>
+    <div class="ans-box">dy/dx = eˣ/(1+e^(2x)) + (−e⁻ˣ)/(1+e^(−2x)) = eˣ/(1+e^(2x)) − e⁻ˣ/(1+e^(−2x)). Note: e⁻ˣ/(1+e^(−2x)) = eˣ/(e^(2x)+1) — same! So dy/dx = 0. The function is CONSTANT = π/2 for all x! (Beautiful identity: arctan(eˣ)+arctan(e⁻ˣ) = π/2)</div></div>
+
+    <div class="qbox"><div class="qnum">Problem 20</div><p>(Related Rates) A plane flies horizontally at altitude 3 km at speed 600 km/h. An observer watches from the ground. How fast is the angle of elevation changing when the plane is 4 km horizontally away?</p>
+    <button class="ans-btn" onclick="toggleAns(this)">Show Answer</button>
+    <div class="ans-box">θ = arctan(3/x). dθ/dt = [−3/x²]/(1+9/x²) · dx/dt = −3·(−600)/(x²+9). At x=4: = 1800/25 = 72... wait: dx/dt = −600 (approaching). dθ/dt = −3(−600)/(16+9) = 1800/25 = 72 rad/hr = 72/3600 = 0.02 rad/s ≈ 1.15°/s</div></div>
+
+    <div class="qbox"><div class="qnum">Problem 21</div><p>Find all inflection points of f(x) = arctan(x²)</p>
+    <button class="ans-btn" onclick="toggleAns(this)">Show Answer</button>
+    <div class="ans-box">f'=2x/(1+x⁴). f''=(2(1+x⁴)−2x·4x³)/(1+x⁴)²=(2−6x⁴)/(1+x⁴)². Set=0: x⁴=1/3, x=±(1/3)^(1/4)=±3^(−1/4)≈±0.760. Concavity changes ✓ at both points.</div></div>
+
+    <div class="qbox"><div class="qnum">Problem 22</div><p>Optimize: A window consists of a rectangle topped by a semicircle. Fixed perimeter P. Express the angle the rectangle height makes with total height using arctan — actually, find the dimensions for max area.</p>
+    <button class="ans-btn" onclick="toggleAns(this)">Show Answer</button>
+    <div class="ans-box">Let radius r, rect height h. Perimeter: 2r+2h+πr=P → h=(P−2r−πr)/2. Area=2rh+πr²/2. dA/dr=0 → r=P/(4+π), h=P/(4+π)=r. Optimal h=r. The angle arctan(h/r)=arctan(1)=45°... interestingly, the height equals the radius at optimum!</div></div>
+
+    <div class="qbox"><div class="qnum">Problem 23</div><p>Show that d/dx[arctan(x) + arctan(1/x)] = 0 for x > 0. What does this mean?</p>
+    <button class="ans-btn" onclick="toggleAns(this)">Show Answer</button>
+    <div class="ans-box">d/dx[arctan(x)] = 1/(1+x²). d/dx[arctan(1/x)] = (−1/x²)/(1+1/x²) = −1/(x²+1). Sum = 0! This means arctan(x)+arctan(1/x) = constant = π/2 for x>0. (Complementary angles: arctan(x) and arctan(1/x) are complementary!)</div></div>
+
+    <div class="qbox"><div class="qnum">Problem 24</div><p>Find d²y/dx² for y = arctan(x).</p>
+    <button class="ans-btn" onclick="toggleAns(this)">Show Answer</button>
+    <div class="ans-box">y' = 1/(1+x²) = (1+x²)^(−1). y'' = −(1+x²)^(−2)·2x = −2x/(1+x²)². Inflection points of arctan at x=0 (y''=0).</div></div>
+
+    <div class="qbox"><div class="qnum">Problem 25</div><p>A security camera pans at 0.1 rad/s. The room is 8 m wide. When the camera points straight ahead, how fast does its view point move along the far wall (10 m away)?</p>
+    <button class="ans-btn" onclick="toggleAns(this)">Show Answer</button>
+    <div class="ans-box">x = 10·tan θ. dx/dt = 10·sec²θ·dθ/dt. At θ=0: dx/dt = 10·1·0.1 = 1 m/s.</div></div>
+
+    <div class="qbox"><div class="qnum">Problem 26</div><p>Find where f(x) = 2x−arctan(x) is concave up and concave down.</p>
+    <button class="ans-btn" onclick="toggleAns(this)">Show Answer</button>
+    <div class="ans-box">f'=2−1/(1+x²). f''=2x/(1+x²)². f''>0 when x>0 (concave up), f''<0 when x<0 (concave down). Inflection at x=0.</div></div>
+
+    <div class="qbox"><div class="qnum">Problem 27</div><p>Differentiate: f(x) = arcsin(x) · arccos(x)</p>
+    <button class="ans-btn" onclick="toggleAns(this)">Show Answer</button>
+    <div class="ans-box">Product rule: (1/√(1−x²))·arccos(x) + arcsin(x)·(−1/√(1−x²)) = (arccos x − arcsin x)/√(1−x²)</div></div>
+
+    <div class="qbox"><div class="qnum">Problem 28</div><p>(Optimization) A painter hangs a picture. Its bottom edge is a meters above eye level, top edge b meters above. Show the optimal viewing distance is x = √(ab).</p>
+    <button class="ans-btn" onclick="toggleAns(this)">Show Answer</button>
+    <div class="ans-box">θ = arctan(b/x) − arctan(a/x). dθ/dx = −b/(x²+b²) + a/(x²+a²) = 0. → a(x²+b²)=b(x²+a²) → x²(a−b)=a²b−ab²=ab(a−b) → x²=ab → x=√(ab). ∎ The geometric mean!</div></div>
+
+    <div class="qbox"><div class="qnum">Problem 29</div><p>Use the identity sin(arctan x) = x/√(1+x²) to simplify d/dx[sin(arctan x)].</p>
+    <button class="ans-btn" onclick="toggleAns(this)">Show Answer</button>
+    <div class="ans-box">Either chain rule: cos(arctan x)·1/(1+x²) = (1/√(1+x²))·1/(1+x²) = 1/(1+x²)^(3/2).<br>Or differentiate x/√(1+x²) = x(1+x²)^(−1/2) directly: (1+x²)^(−1/2) + x·(−1/2)(1+x²)^(−3/2)·2x = (1+x²)^(−1/2)−x²(1+x²)^(−3/2) = 1/(1+x²)^(3/2). Same answer ✓</div></div>
+
+    <div class="qbox"><div class="qnum">Problem 30</div><p>A blimp rises at 2 m/s. A TV camera on the ground 500 m from the launch point tracks it. When the blimp is 300 m high, find: (a) angle of elevation, (b) rate of change of angle, (c) rate of change of distance to blimp.</p>
+    <button class="ans-btn" onclick="toggleAns(this)">Show Answer</button>
+    <div class="ans-box">(a) θ = arctan(300/500) = arctan(0.6) ≈ 30.96°<br>(b) dθ/dt = 500·2/(500²+300²) = 1000/340000 ≈ 0.00294 rad/s ≈ 0.169°/s<br>(c) z=√(250000+90000)=√340000≈583.1m. dz/dt=300·2/583.1≈1.03 m/s</div></div>
+
+    <div class="qbox"><div class="qnum">Problem 31</div><p>Find the maximum value of f(x) = arcsin(x) − x√(1−x²) on [−1,1].</p>
+    <button class="ans-btn" onclick="toggleAns(this)">Show Answer</button>
+    <div class="ans-box">f'=1/√(1−x²) − [√(1−x²)+x·(−x/√(1−x²))] = 1/√(1−x²) − (1−x²)/√(1−x²) − x²/√(1−x²) = [1−(1−x²)−x²]/√(1−x²) = [1−1+x²−x²]/√(1−x²) = 0. So f'=0 everywhere — f is constant? Check: f(0)=0, f(1)=π/2−0=π/2. That means f' shouldn't be 0. Re-check: f'=1/√(1−x²)−√(1−x²)+x²/√(1−x²)=(1+x²−(1−x²))/√(1−x²) = 2x²/√(1−x²) ≥ 0. Max at x=1: f(1)=π/2. Min at x=−1: f(−1)=−π/2.</div></div>
+
+    <div class="qbox"><div class="qnum">Problem 32</div><p>Verify: arctan(1/2) + arctan(1/3) = π/4 using the addition formula.</p>
+    <button class="ans-btn" onclick="toggleAns(this)">Show Answer</button>
+    <div class="ans-box">arctan(a)+arctan(b) = arctan((a+b)/(1−ab)) when ab<1. Here ab=1/6<1. (1/2+1/3)/(1−1/6) = (5/6)/(5/6) = 1. arctan(1) = π/4. ✓</div></div>
+
+    <div class="qbox"><div class="qnum">Problem 33</div><p>Find: d/dx[arctan(x/(1+√(1+x²)))]</p>
+    <button class="ans-btn" onclick="toggleAns(this)">Show Answer</button>
+    <div class="ans-box">Let u = x/(1+√(1+x²)). This equals tan(arctan(x)/2) — the half-angle substitution! Therefore arctan(u) = arctan(x)/2. So d/dx = 1/(2(1+x²)).</div></div>
+
+    <div class="qbox"><div class="qnum">Problem 34</div><p>A conical funnel of half-angle α is filled with water. Express α using arctan in terms of the ratio r/h, then find dα/dt if r increases at 0.5 cm/s while h decreases at 1 cm/s. At r=6, h=8.</p>
+    <button class="ans-btn" onclick="toggleAns(this)">Show Answer</button>
+    <div class="ans-box">α = arctan(r/h). dα/dt = (h·dr/dt − r·dh/dt)/(h²+r²). At r=6,h=8: = (8·0.5−6·(−1))/(64+36) = (4+6)/100 = 10/100 = 0.1 rad/s.</div></div>
+
+    <div class="qbox"><div class="qnum">Problem 35</div><p>Show that the function f(x) = arctan(x) satisfies the ODE: (1+x²)y'' + 2xy' = 0.</p>
+    <button class="ans-btn" onclick="toggleAns(this)">Show Answer</button>
+    <div class="ans-box">y = arctan(x). y' = 1/(1+x²). y'' = −2x/(1+x²)². Substitute: (1+x²)·(−2x/(1+x²)²) + 2x·(1/(1+x²)) = −2x/(1+x²) + 2x/(1+x²) = 0 ✓</div></div>
+
+  </div>
+
+  <!-- ADVANCED -->
+  <div id="t-adv" class="tab-pane">
+
+    <div class="qbox"><div class="qnum">Problem 36</div><p>(Hard Optimization) Find the point on the parabola y = x² closest to the point (0, 3) by minimizing the distance, and express the optimal x in terms of arctan.</p>
+    <button class="ans-btn" onclick="toggleAns(this)">Show Answer</button>
+    <div class="ans-box">Minimize D²=(x−0)²+(x²−3)². dD²/dx=2x+2(x²−3)(2x)=2x(1+2x²−6)=2x(2x²−5)=0. x=0 or x=±√(5/2)≈±1.581. D²(0)=9, D²(√2.5)=2.5+(2.5−3)²=2.5+0.25=2.75. Min at x=±√(5/2). The angle the line from (0,3) to the closest point makes: arctan(y/x)=arctan(x²/x)=arctan(x)=arctan(√(5/2))≈51.6°.</div></div>
+
+    <div class="qbox"><div class="qnum">Problem 37</div><p>A wire of length L is cut into two pieces. One piece forms a square, the other forms an equilateral triangle. Find the cut that minimizes total area, and find the angle arctan relates to the solution.</p>
+    <button class="ans-btn" onclick="toggleAns(this)">Show Answer</button>
+    <div class="ans-box">Let x = wire for square. Square side = x/4, area = x²/16. Triangle side = (L−x)/3, area = √3(L−x)²/36. A = x²/16 + √3(L−x)²/36. dA/dx = x/8 − √3(L−x)/18 = 0. 18x = 8√3(L−x). x = 8√3L/(18+8√3) = 4√3L/(9+4√3). The ratio relates to arctan: the optimal angle between square and triangle constructions is arctan(√3·8/18)=arctan(4√3/9)≈37.5°.</div></div>
+
+    <div class="qbox"><div class="qnum">Problem 38</div><p>Two resistors in parallel: 1/R = 1/R₁ + 1/R₂. R₁ = arctan(t), R₂ = t. Find dR/dt.</p>
+    <button class="ans-btn" onclick="toggleAns(this)">Show Answer</button>
+    <div class="ans-box">R = arctan(t)·t/(arctan(t)+t). Easier: differentiate 1/R = 1/arctan(t) + 1/t. (−1/R²)dR/dt = −1/(1+t²)·(arctan(t))^{−2} − 1/t². dR/dt = R²[1/((1+t²)arctan²(t)) + 1/t²].</div></div>
+
+    <div class="qbox"><div class="qnum">Problem 39</div><p>(Optimization with arctan answer) Maximize f(x) = arctan(a/x) − arctan(b/x) for x > 0, a > b > 0.</p>
+    <button class="ans-btn" onclick="toggleAns(this)">Show Answer</button>
+    <div class="ans-box">f'(x) = [−a/x²]/(1+a²/x²) − [−b/x²]/(1+b²/x²) = −a/(x²+a²) + b/(x²+b²) = 0. b(x²+a²)=a(x²+b²). x²(b−a)=ab²−a²b=ab(b−a). x²=ab. x=√(ab) — geometric mean again! Max value: arctan(a/√ab)−arctan(b/√ab) = arctan(√a/√b)−arctan(√b/√a) = arctan(√(a/b))−arctan(√(b/a)).</div></div>
+
+    <div class="qbox"><div class="qnum">Problem 40</div><p>Prove: arctan(n+1) − arctan(n) = arctan(1/(n²+n+1)) using the subtraction formula.</p>
+    <button class="ans-btn" onclick="toggleAns(this)">Show Answer</button>
+    <div class="ans-box">arctan(a)−arctan(b) = arctan((a−b)/(1+ab)) when 1+ab>0. a=n+1, b=n. (a−b)/(1+ab) = 1/(1+n(n+1)) = 1/(n²+n+1). ∴ arctan(n+1)−arctan(n) = arctan(1/(n²+n+1)) ∎. This is used in telescoping sums to evaluate Σarctan(1/(n²+n+1)).</div></div>
+
+    <div class="qbox"><div class="qnum">Problem 41</div><p>(Hard Related Rates) A circular disk of radius 5 m spins at ω rad/s. A point P on the rim traces out an angle θ(t). A stationary observer 10 m from the center watches P. Express the observer's angle of view φ in terms of θ, and find dφ/dt.</p>
+    <button class="ans-btn" onclick="toggleAns(this)">Show Answer</button>
+    <div class="ans-box">P = (5cosθ, 5sinθ). Observer at (10, 0). φ = arctan((5sinθ−0)/(5cosθ−10)) = arctan(5sinθ/(5cosθ−10)). dφ/dt = [d/dθ of the above] · ω. Let u=5sinθ/(5cosθ−10). u'=(5cosθ(5cosθ−10)−5sinθ(−5sinθ))/(5cosθ−10)²=(25−50cosθ)/(5cosθ−10)². dφ/dt = ω(25−50cosθ)/[(5cosθ−10)²+(5sinθ)²] = ω(25−50cosθ)/(25−100cosθ+100) = ω(25−50cosθ)/(125−100cosθ).</div></div>
+
+    <div class="qbox"><div class="qnum">Problem 42</div><p>Find the maximum of f(x) = arcsin(x)/√(1−x²) on (−1,1).</p>
+    <button class="ans-btn" onclick="toggleAns(this)">Show Answer</button>
+    <div class="ans-box">f'(x) = [(1/√(1−x²))·√(1−x²) − arcsin(x)·(−x/√(1−x²))]/(1−x²) = [1 + x·arcsin(x)/√(1−x²)]/(1−x²). Since arcsin(x)≥0 for x≥0 and all terms are positive, f'>0 for x>0. No critical points in (−1,1). Function is monotonically increasing → approaches +∞ as x→1⁻ (no maximum, supremum = +∞).</div></div>
+
+    <div class="qbox"><div class="qnum">Problem 43</div><p>A 6 m flagpole stands on top of a building of height h. An observer on the ground sees the pole subtend angle φ. If the observer stands x meters from the building, express φ and find x for maximum φ when h=10m.</p>
+    <button class="ans-btn" onclick="toggleAns(this)">Show Answer</button>
+    <div class="ans-box">φ = arctan((h+6)/x) − arctan(h/x) = arctan(16/x) − arctan(10/x). dφ/dx = −16/(x²+256)+10/(x²+100)=0. 10(x²+256)=16(x²+100). 10x²+2560=16x²+1600. 6x²=960. x²=160. x=4√10≈12.65 m.</div></div>
+
+    <div class="qbox"><div class="qnum">Problem 44</div><p>Implicit differentiation: arctan(x+y) = x·y². Find dy/dx.</p>
+    <button class="ans-btn" onclick="toggleAns(this)">Show Answer</button>
+    <div class="ans-box">[1/(1+(x+y)²)](1+dy/dx) = y²+x·2y·dy/dx. (1+dy/dx)/(1+(x+y)²) = y²+2xy·dy/dx. Let k=1+(x+y)². (1+y')/k = y²+2xyy'. 1+y' = ky²+2xkyy'. y'(1−2xky) = ky²−1. y' = (ky²−1)/(1−2xky) where k=1+(x+y)².</div></div>
+
+    <div class="qbox"><div class="qnum">Problem 45</div><p>Using Newton's Method, find the angle θ where arctan(θ) = θ/2 (other than θ=0).</p>
+    <button class="ans-btn" onclick="toggleAns(this)">Show Answer</button>
+    <div class="ans-box">f(θ)=arctan(θ)−θ/2=0. f'(θ)=1/(1+θ²)−1/2=(1−θ²)/(2(1+θ²)). Start x₀=1.5: f(1.5)=0.9828−0.75=0.2328. f'(1.5)=(1−2.25)/(2·3.25)=−1.25/6.5≈−0.1923. x₁=1.5−0.2328/(−0.1923)≈1.5+1.21=2.71. Hmm, diverging? Note f has max at θ where f'=0, i.e. θ=1. f(1)=π/4−0.5≈0.285>0. As θ→∞: f→π/2−∞→−∞. So root exists near θ≈2.33. Refine: f(2.33)≈1.166−1.165≈0.001≈0. θ≈2.331.</div></div>
+
+    <div class="qbox"><div class="qnum">Problem 46</div><p>Evaluate lim(x→∞) x(π/2 − arctan(x)).</p>
+    <button class="ans-btn" onclick="toggleAns(this)">Show Answer</button>
+    <div class="ans-box">Let u = 1/x as x→∞, u→0. x(π/2−arctan(x)) = (π/2−arctan(1/u)·... Actually: π/2−arctan(x) = arctan(1/x) for x>0. So limit = x·arctan(1/x) = arctan(1/x)/(1/x) → 1 as x→∞ (standard limit). Answer: 1.</div></div>
+
+    <div class="qbox"><div class="qnum">Problem 47</div><p>Sketch the curve y = x − arctan(x), finding all features.</p>
+    <button class="ans-btn" onclick="toggleAns(this)">Show Answer</button>
+    <div class="ans-box">Domain: all reals. Odd function. y(0)=0. y'=1−1/(1+x²)=x²/(1+x²)≥0 always → monotone increasing. y''=2x/(1+x²)². y''=0 at x=0 → inflection. As x→∞: y→x−π/2 (oblique asymptote y=x−π/2). As x→−∞: y→x+π/2. The curve lies between the asymptotes y=x±π/2, passing through origin with S-shape.</div></div>
+
+    <div class="qbox"><div class="qnum">Problem 48</div><p>A searchlight beam sweeps a flat terrain. The light is 50 m above ground on a tower. The beam sweeps at 0.5 rad/s. Find how fast the illuminated spot moves when the beam is at 30° from vertical.</p>
+    <button class="ans-btn" onclick="toggleAns(this)">Show Answer</button>
+    <div class="ans-box">x = 50·tan θ where θ is angle from vertical. dx/dt = 50·sec²θ·dθ/dt. At θ=30°: sec²(30°)=1/cos²(30°)=4/3. dx/dt=50·(4/3)·0.5=100/3≈33.3 m/s.</div></div>
+
+    <div class="qbox"><div class="qnum">Problem 49</div><p>(Challenging) For the function f(x) = arctan(x²−1), find all critical and inflection points, intervals of increase/decrease and concavity.</p>
+    <button class="ans-btn" onclick="toggleAns(this)">Show Answer</button>
+    <div class="ans-box">f'=2x/(1+(x²−1)²)=2x/(x⁴−2x²+2). f'=0 at x=0. f'>0 for x>0 (increasing), f'<0 for x<0 (decreasing). Local min at x=0, f(0)=arctan(−1)=−π/4. f''=[2(x⁴−2x²+2)−2x(4x³−4x)]/(x⁴−2x²+2)²=(2(x⁴−2x²+2)−8x²(x²−1))/(denom)²=(2x⁴−4x²+4−8x⁴+8x²)/(denom)²=(−6x⁴+4x²+4)/(denom)². f''=0: 6x⁴−4x²−4=0 → 3x⁴−2x²−2=0 → x²=(2±√(4+24))/6=(2±√28)/6. x²=(2+2√7)/6=(1+√7)/3≈1.549. x≈±1.245. Sign of f'': positive between inflection points, negative outside → concave up on (−1.245, 1.245), concave down outside.</div></div>
+
+    <div class="qbox"><div class="qnum">Problem 50</div><p>(Master) Prove that for the viewing angle problem with picture bottom at height a and top at height b, the maximum angle equals arctan(√(b/a)) − arctan(√(a/b)) = arctan((√b−√a)²/(a+b+2√(ab)+... )) — simplify the maximum angle expression.</p>
+    <button class="ans-btn" onclick="toggleAns(this)">Show Answer</button>
+    <div class="ans-box">At x=√(ab): θ_max = arctan(b/√(ab))−arctan(a/√(ab)) = arctan(√(b/a))−arctan(√(a/b)). Since arctan(√(a/b))=π/2−arctan(√(b/a)) (complementary), θ_max = 2arctan(√(b/a))−π/2. Using double angle: also = arctan((√(b/a)−√(a/b))/(1+1)) = arctan((b−a)/(2√(ab))). This is the beautiful result: θ_max = arctan((b−a)/(2√(ab))) — a single arctan of the ratio of arithmetic mean difference to geometric mean.</div></div>
+
+  </div>
+
+  <!-- ENGINEERING -->
+  <div id="t-eng" class="tab-pane">
+
+    <div class="qbox"><div class="qnum">Problem 51</div><p>(Vibrations) The phase angle φ = arctan(2ζω_n·ω/(ω_n²−ω²)). A system has ζ=0.3, ω_n=10 rad/s. Find φ and dφ/dω at ω=8 rad/s.</p>
+    <button class="ans-btn" onclick="toggleAns(this)">Show Answer</button>
+    <div class="ans-box">At ω=8: φ=arctan(2·0.3·10·8/(100−64))=arctan(48/36)=arctan(4/3)≈53.13°. dφ/dω: let u=2ζω_n·ω/(ω_n²−ω²). u'=[2ζω_n(ω_n²−ω²)−2ζω_n·ω·(−2ω)]/(ω_n²−ω²)²=2ζω_n(ω_n²+ω²)/(ω_n²−ω²)². At ω=8: u'=6·10·164/1296=9840/1296≈7.593. 1+u²=1+(4/3)²=25/9. dφ/dω=(7.593)/(25/9)=(7.593)(9/25)≈2.734 rad/(rad/s).</div></div>
+
+    <div class="qbox"><div class="qnum">Problem 52</div><p>(Machine Design) A cam follower rises h(θ) = r(1 − cosθ) mm where θ is cam rotation angle. Find the velocity angle β = arctan(dh/ds) where s is linear displacement. This angle determines the pressure angle — find dβ/dθ at θ = π/2 if r = 20 mm.</p>
+    <button class="ans-btn" onclick="toggleAns(this)">Show Answer</button>
+    <div class="ans-box">dh/dθ = r·sinθ. β = arctan(r·sinθ) (treating dh/ds ≈ dh/dθ for unit angular speed). dβ/dθ = r·cosθ/(1+r²sin²θ). At θ=π/2, r=20: dβ/dθ = 20·0/(1+400·1) = 0. The pressure angle is at a stationary point at θ=π/2! It's a maximum of the pressure angle there.</div></div>
+
+    <div class="qbox"><div class="qnum">Problem 53</div><p>(Fluid Mechanics) The deflection angle of a flow through a curved pipe bend: δ = π − 2·arcsin(1/M) where M is the Mach number. Find dδ/dM and determine how fast the deflection angle changes with Mach number at M=2.</p>
+    <button class="ans-btn" onclick="toggleAns(this)">Show Answer</button>
+    <div class="ans-box">dδ/dM = −2·(−1/M²)/√(1−1/M²) = 2/(M²√(1−1/M²)) = 2/(M√(M²−1)). At M=2: dδ/dM=2/(2√3)=1/√3≈0.577 rad per unit Mach.</div></div>
+
+    <div class="qbox"><div class="qnum">Problem 54</div><p>(Surveying/Civil) A surveyor measures angle α = arctan(Δy/Δx) between two points. Due to GPS error, Δx has uncertainty ±0.1 m and Δy has uncertainty ±0.1 m. At Δx=100, Δy=50, find the uncertainty in the angle using differentials.</p>
+    <button class="ans-btn" onclick="toggleAns(this)">Show Answer</button>
+    <div class="ans-box">α = arctan(Δy/Δx). dα = (∂α/∂Δy)dΔy + (∂α/∂Δx)dΔx. ∂α/∂Δy = Δx/(Δx²+Δy²). ∂α/∂Δx = −Δy/(Δx²+Δy²). At (100,50): denom=12500. Max |dα| = (100·0.1+50·0.1)/12500 = 15/12500 = 0.0012 rad ≈ 0.069°. Very small — GPS is acceptable for this measurement!</div></div>
+
+    <div class="qbox"><div class="qnum">Problem 55</div><p>(Control Systems) A feedback control system has transfer function G(s) = K/(s(s+a)). The phase of G(jω) = −π/2 − arctan(ω/a). Find the gain crossover condition and express the phase margin using arctan. For K=10, a=2, find dφ/dω at ω=4 rad/s.</p>
+    <button class="ans-btn" onclick="toggleAns(this)">Show Answer</button>
+    <div class="ans-box">φ(ω) = −π/2 − arctan(ω/a). dφ/dω = −(1/a)/(1+ω²/a²) = −a/(a²+ω²). At a=2, ω=4: dφ/dω = −2/(4+16) = −2/20 = −0.1 rad/(rad/s). Phase decreasing at 0.1 rad/s. Phase margin = 180° + φ at gain crossover. The arctan term captures the lag introduced by the pole at s=−a.</div></div>
+
+    <div class="qbox"><div class="qnum">Problem 56</div><p>(Heat Transfer) Temperature distribution in a fin: T(x) = T_∞ + (T_base−T_∞)·arctan(x/L)/(π/2). Find where heat flux dT/dx is maximum.</p>
+    <button class="ans-btn" onclick="toggleAns(this)">Show Answer</button>
+    <div class="ans-box">dT/dx = (T_base−T_∞)·(2/π)·(L/(x²+L²)). This is maximum where d/dx[L/(x²+L²)]=0. d/dx[L/(x²+L²)]=−2Lx/(x²+L²)²=0 → x=0. Maximum heat flux is at the base x=0: dT/dx|_{x=0} = (T_base−T_∞)·2/(πL). Makes physical sense — steepest gradient at the base.</div></div>
+
+    <div class="qbox"><div class="qnum">Problem 57</div><p>(Optics/Sensors) A sensor scans a target. Signal strength S(θ) = S₀·cos²(θ), where θ = arctan(x/d) and x is target offset. Find optimal x to maximize rate of signal change |dS/dx|.</p>
+    <button class="ans-btn" onclick="toggleAns(this)">Show Answer</button>
+    <div class="ans-box">θ=arctan(x/d). S=S₀cos²(arctan(x/d))=S₀/(1+x²/d²)=S₀d²/(d²+x²). dS/dx=−2S₀d²x/(d²+x²)². |dS/dx| max: d/dx[x/(d²+x²)²]=0. (d²+x²)²−x·2(d²+x²)·2x=0. (d²+x²)−4x²=0. d²=3x². x=d/√3. Maximum sensitivity at x=d/√3, i.e., θ=arctan(1/√3)=30°.</div></div>
+
+    <div class="qbox"><div class="qnum">Problem 58</div><p>(Navigation) A ship's GPS gives position (x(t), y(t)). The bearing (angle from north) is ψ = arctan(ẋ/ẏ). If ẋ=5+0.1t and ẏ=10−0.2t m/s, find dψ/dt at t=5 s.</p>
+    <button class="ans-btn" onclick="toggleAns(this)">Show Answer</button>
+    <div class="ans-box">At t=5: ẋ=5.5, ẏ=9. ψ=arctan(ẋ/ẏ). dψ/dt = [ẍ·ẏ − ẋ·ÿ]/(ẋ²+ẏ²). ẍ=0.1, ÿ=−0.2. dψ/dt = (0.1·9−5.5·(−0.2))/(30.25+81) = (0.9+1.1)/111.25 = 2/111.25 ≈ 0.01798 rad/s ≈ 1.03°/s.</div></div>
+
+    <div class="qbox"><div class="qnum">Problem 59</div><p>(Mechanism Analysis) In a slider-crank mechanism: the connecting rod angle β = arcsin((r/l)·sinθ) where r=crank radius, l=rod length, θ=crank angle. For r=50mm, l=150mm, find dβ/dθ at θ=90°. Then find d²β/dθ² (angular acceleration ratio).</p>
+    <button class="ans-btn" onclick="toggleAns(this)">Show Answer</button>
+    <div class="ans-box">dβ/dθ = (r/l)cosθ/√(1−(r/l)²sin²θ). At θ=90°: cosθ=0, sinθ=1. dβ/dθ=0. The rod angle is at a stationary point when crank is at 90°! d²β/dθ²: differentiate again. At θ=90°: d²β/dθ² = −(r/l)sinθ/√(1−(r/l)²sin²θ) − (r/l)cosθ·(...)=−(1/3)/√(1−1/9)=−(1/3)/√(8/9)=−(1/3)·3/(2√2)=−1/(2√2)≈−0.354 rad/rad².</div></div>
+
+    <div class="qbox"><div class="qnum">Problem 60</div><p>(Full Engineering Problem) A gun on a ship fires at a target. The ship moves at v_s = 10 m/s north. The target is stationary at position (d, 0) from the ship's current position, d = 500 m. The gun must lead the target by angle φ = arctan(v_s·t/d) where t is time of flight. Barrel elevation angle α = arctan(h/d) for height h above sea level. If t = 3 s and h = 2 m, find: (a) the lead angle φ, (b) dφ/dt, (c) dα/dd as the range changes.</p>
+    <button class="ans-btn" onclick="toggleAns(this)">Show Answer</button>
+    <div class="ans-box">(a) φ = arctan(10·3/500) = arctan(30/500) = arctan(0.06) ≈ 3.43°<br>(b) dφ/dt = (v_s/d)/(1+(v_s·t/d)²) = (10/500)/(1+0.06²·(t²/t²)... ) = (10/500)/(1+0.0036t²). At t=3: dφ/dt = 0.02/(1+0.0324) = 0.02/1.0324 ≈ 0.01937 rad/s ≈ 1.11°/s<br>(c) dα/dd = d/dd[arctan(h/d)] = (−h/d²)/(1+h²/d²) = −h/(d²+h²). At d=500, h=2: dα/dd = −2/(250000+4) = −2/250004 ≈ −8×10⁻⁶ rad/m. Elevation barely changes with range at long distances.</div></div>
+
+  </div>
+</section>
+
+<!-- FOOTER -->
+<div style="background:var(--navy); padding:48px 64px; text-align:center;">
+  <p style="font-family:'DM Serif Display',serif; font-size:1.5rem; color:rgba(255,255,255,.5); font-style:italic;">"The angle is always hiding in the ratio."</p>
+  <p style="color:rgba(255,255,255,.25); font-size:.78rem; margin-top:12px;">Inverse Trigonometry Deep Dive · Mechanical Engineering Calculus · 60 Problems · Related Rates · Optimization · Max-Min</p>
+</div>
+
+</div><!-- #main -->
+
+<!-- SCRIPTS -->
+<script>
+// ── PROGRESS BAR ──
+window.addEventListener('scroll', () => {
+  const el = document.documentElement;
+  const pct = (el.scrollTop / (el.scrollHeight - el.clientHeight)) * 100;
+  document.getElementById('progress-fill').style.width = pct + '%';
+});
+
+// ── ACTIVE NAV ──
+const sections = document.querySelectorAll('section[id]');
+const navLinks = document.querySelectorAll('nav a');
+window.addEventListener('scroll', () => {
+  let cur = '';
+  sections.forEach(s => { if (window.scrollY >= s.offsetTop - 130) cur = s.id; });
+  navLinks.forEach(a => { a.classList.toggle('active', a.getAttribute('href') === '#' + cur); });
+}, { passive: true });
+
+// ── TABS ──
+function switchTab(btn, id) {
+  btn.closest('.section, .main').querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById(id).classList.add('active');
+}
+
+// ── ANSWER TOGGLE ──
+function toggleAns(btn) {
+  const box = btn.nextElementSibling;
+  const show = box.style.display !== 'block';
+  box.style.display = show ? 'block' : 'none';
+  btn.textContent = show ? 'Hide Answer' : 'Show Answer';
+}
+
+// ── CHARTS ──
+document.addEventListener('DOMContentLoaded', () => {
+  const gridC = 'rgba(200,195,185,0.4)';
+  const textC = '#6b6b80';
+
+  // Arctan graph
+  const xA = [], yA = [];
+  for (let x = -6; x <= 6; x += 0.1) { xA.push(x.toFixed(1)); yA.push(Math.atan(x)); }
+  new Chart(document.getElementById('arctanGraph'), {
+    type: 'line',
+    data: {
+      labels: xA,
+      datasets: [
+        { data: yA, borderColor: '#c8922a', backgroundColor: 'rgba(200,146,42,0.05)', borderWidth: 2.5, pointRadius: 0, fill: true, label: 'arctan(x)' },
+        { data: xA.map(() => Math.PI/2), borderColor: 'rgba(37,99,168,0.4)', borderWidth: 1, pointRadius: 0, borderDash: [5,4], label: 'y = π/2 ≈ 1.571' },
+        { data: xA.map(() => -Math.PI/2), borderColor: 'rgba(181,65,78,0.4)', borderWidth: 1, pointRadius: 0, borderDash: [5,4], label: 'y = −π/2' },
+      ]
+    },
+    options: {
+      plugins: { legend: { labels: { color: textC, font: { size: 11 } } } },
+      scales: {
+        x: { grid: { color: gridC }, ticks: { color: textC, maxTicksLimit: 8 }, title: { display: true, text: 'x', color: textC } },
+        y: { grid: { color: gridC }, ticks: { color: textC }, min: -2, max: 2 }
+      }
+    }
+  });
+
+  // Arcsin/arccos graph
+  const xS = [], yS = [], yC = [];
+  for (let x = -1; x <= 1; x += 0.02) {
+    xS.push(x.toFixed(2));
+    yS.push(Math.asin(x));
+    yC.push(Math.acos(x));
+  }
+  new Chart(document.getElementById('arcsinGraph'), {
+    type: 'line',
+    data: {
+      labels: xS,
+      datasets: [
+        { data: yS, borderColor: '#1a7a6e', backgroundColor: 'rgba(26,122,110,0.05)', borderWidth: 2.5, pointRadius: 0, fill: false, label: 'arcsin(x)' },
+        { data: yC, borderColor: '#2563a8', backgroundColor: 'rgba(37,99,168,0.05)', borderWidth: 2.5, pointRadius: 0, fill: false, label: 'arccos(x)' },
+      ]
+    },
+    options: {
+      plugins: { legend: { labels: { color: textC, font: { size: 11 } } } },
+      scales: {
+        x: { grid: { color: gridC }, ticks: { color: textC, maxTicksLimit: 6 } },
+        y: { grid: { color: gridC }, ticks: { color: textC } }
+      }
+    }
+  });
+});
+
+// ── QUIZ ──
+const quizData = [
+  { q: "What is d/dx[arctan(x)]?", opts: ["1/(1−x²)", "1/(1+x²)", "−1/(1+x²)", "x/(1+x²)"], ans: 1, exp: "Derived by implicit diff of tan(y)=x: sec²y·y'=1 → y'=1/(1+tan²y)=1/(1+x²)." },
+  { q: "What is lim(x→∞) arctan(x)?", opts: ["∞", "0", "π", "π/2"], ans: 3, exp: "arctan has horizontal asymptote at y=π/2 as x→+∞." },
+  { q: "Evaluate sin(arctan(x)).", opts: ["x/√(1+x²)", "1/√(1+x²)", "x/√(1−x²)", "√(1+x²)"], ans: 0, exp: "Draw triangle: tan θ = x/1, hyp = √(1+x²). sin θ = x/√(1+x²)." },
+  { q: "The domain of arcsin(x) is:", opts: ["All reals", "[0, π]", "[−1, 1]", "(−π/2, π/2)"], ans: 2, exp: "arcsin only defined where sine gives values: [−1,1]." },
+  { q: "arcsin(x) + arccos(x) = ?", opts: ["0", "π/4", "π/2", "π"], ans: 2, exp: "Complementary identity: arcsin and arccos always sum to π/2 for any x in [−1,1]." },
+  { q: "d/dx[arctan(x/a)] = ?", opts: ["a/(a²+x²)", "1/(a²+x²)", "x/(a+x²)", "a/(1+x²)"], ans: 0, exp: "u=x/a, u'=1/a. Result: (1/a)/(1+(x/a)²) = a/(a²+x²)." },
+  { q: "For the viewing angle problem (painting bottom at height a, top at b), the optimal viewing distance is:", opts: ["(a+b)/2", "√(ab)", "ab", "√(a²+b²)"], ans: 1, exp: "Setting dθ/dx=0 with θ=arctan(b/x)−arctan(a/x) gives x=√(ab), the geometric mean." },
+  { q: "Which inverse trig function has NO domain restriction on input?", opts: ["arcsin", "arccos", "arctan", "arcsec"], ans: 2, exp: "arctan accepts all real numbers. arcsin and arccos need x∈[−1,1]. arcsec needs |x|≥1." },
+  { q: "d/dx[arcsin(x)] at x=0 equals:", opts: ["0", "1", "∞", "π/2"], ans: 1, exp: "d/dx[arcsin(x)]=1/√(1−x²). At x=0: 1/√1=1." },
+  { q: "In a related rates problem, a rocket rises at h m/s. Observer is d km away. dθ/dt equals:", opts: ["d·h/(d²+h²)", "h·d/(d²+h²)", "d/(d²+h²)·dh/dt", "wrong"], ans: 2, exp: "θ=arctan(h/d). dθ/dt=[d/(d²+h²)]·dh/dt. The d in numerator comes from 1/(1+(h/d)²)·(1/d)." },
+];
+
+const qc = document.getElementById('quiz-container');
+quizData.forEach((q, i) => {
+  const d = document.createElement('div');
+  d.className = 'qbox';
+  d.innerHTML = `<div class="qnum">Question ${i+1}</div>
+    <p>${q.q}</p>
+    <div class="opts">
+      ${q.opts.map((o,j)=>`<button class="opt" onclick="checkQ(this,${i},${j})">${'ABCD'[j]}. ${o}</button>`).join('')}
+    </div>
+    <div class="qfeedback" id="qf${i}"></div>`;
+  qc.appendChild(d);
+});
+
+function checkQ(el, qi, oi) {
+  const parent = el.closest('.qbox');
+  if (parent.dataset.answered) return;
+  parent.dataset.answered = '1';
+  const ans = quizData[qi].ans;
+  parent.querySelectorAll('.opt').forEach((o, j) => { if (j === ans) o.classList.add('correct'); });
+  if (oi !== ans) el.classList.add('wrong');
+  const fb = document.getElementById('qf' + qi);
+  fb.style.display = 'block';
+  fb.style.background = oi === ans ? 'rgba(26,122,110,0.08)' : 'rgba(181,65,78,0.07)';
+  fb.style.borderRadius = '6px'; fb.style.padding = '10px 14px';
+  fb.style.color = oi === ans ? '#1a7a6e' : '#b5414e';
+  fb.innerHTML = (oi === ans ? '✓ Correct! ' : '✗ Not quite. ') + quizData[qi].exp;
+}
+</script>
+</body>
+</html>
